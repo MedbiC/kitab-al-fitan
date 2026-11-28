@@ -26,7 +26,7 @@
       castTitle: "شخصيات الحكاية", castHint: "اختر شخصية لترى حكايتها كاملة عبر كل فصول الكتاب، ومن ترتبط بهم، وأين يذكرها الكتاب.",
       mentioned: "مذكور في", narrs: "رواية", scenesW: "مشاهد", watch: "▶ شاهد حكايته", readAll: "اقرأ كل رواياته", web: "شبكة العلاقات",
       webHint: "سُمك الخط = عدد الروايات التي يُذكران فيها معًا", rels: "علاقاته في الكتاب", chapters: "أين يذكره الكتاب (عبر الفصول)", together: "رواية مشتركة",
-      back: "‹ كل الشخصيات", hisScenes: "مشاهده في الحكاية", noVoice: "الصوت غير متاح في هذا المتصفح",
+      variantL: "رواية بديلة في الكتاب", back: "‹ كل الشخصيات", hisScenes: "مشاهده في الحكاية", noVoice: "الصوت غير متاح في هذا المتصفح",
     },
     en: {
       title: "Atlas of Kitab al-Fitan", subtitle: "An illustrated story of Nu'aym ibn Hammad's book (d. 228 AH)", navStory: "Story", navCast: "Figures", navSources: "Sources",
@@ -42,7 +42,7 @@
       castTitle: "Figures of the story", castHint: "Pick a figure to follow their whole story across every chapter of the book, see who they are connected to, and where the book mentions them.",
       mentioned: "Named in", narrs: "narrations", scenesW: "scenes", watch: "▶ Watch their story", readAll: "Read all their narrations", web: "Web of connections",
       webHint: "Line thickness = number of narrations naming both", rels: "Their relations in the book", chapters: "Where the book mentions them (across chapters)", together: "shared narrations",
-      back: "‹ All figures", hisScenes: "Their scenes in the story", noVoice: "Voice not available in this browser",
+      variantL: "An alternative report in the book", back: "‹ All figures", hisScenes: "Their scenes in the story", noVoice: "Voice not available in this browser",
     },
   };
   const state = { lang: "ar", idx: 0, playing: false, voice: true, thread: null, view: "story", seen: new Set(), started: false };
@@ -91,15 +91,128 @@
   };
 
   // ---------------- scene engine ----------------
-  let token = 0, timers = [], rafs = [], sceneEndAt = 0, units = [];
+  let token = 0, timers = [], rafs = [], sceneEndAt = 0, units = [], curSc = null;
   const later = (ms, fn) => { const my = token; timers.push(setTimeout(() => my === token && fn(), ms)); };
+  const every = (ms, fn) => { const my = token; const id = setInterval(() => (my === token ? fn() : clearInterval(id)), ms); timers.push(id); return id; };
   function clearScene() {
     token++;
-    timers.forEach(clearTimeout); timers = [];
+    timers.forEach((id) => { clearTimeout(id); clearInterval(id); }); timers = [];
     rafs.forEach(cancelAnimationFrame); rafs = [];
     areaLayer.clearLayers(); animLayer.clearLayers(); labelLayer.clearLayers();
     $("#fx").innerHTML = ""; units = [];
-    document.body.classList.remove("drought");
+    document.body.classList.remove("drought", "shake");
+    SFX.stopAll();
+  }
+
+  // ---------------- sound effects (original, generated) ----------------
+  const SFX = (() => {
+    const files = A.sfx || {}, live = new Set();
+    const VOL = { gallop: 0.3, march: 0.3, battle: 0.42, clang: 0.5, horn: 0.45, rumble: 0.6, fire: 0.38, wind: 0.32, boom: 0.6, ships: 0.32, drone: 0.28, shimmer: 0.4 };
+    let on = localStorage.getItem("fitan-sfx") !== "0";
+    const fade = (a, to, ms, done) => {
+      const from = a.volume, t0 = performance.now();
+      const id = setInterval(() => { const f = Math.min(1, (performance.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * f)); if (f >= 1) { clearInterval(id); done && done(); } }, 40);
+    };
+    const stop = (a, ms = 700) => { if (!a) return; fade(a, 0, ms, () => { a.pause(); live.delete(a); }); };
+    function play(name, { loop = false, dur = 0, vol } = {}) {
+      if (!on || !files[name] || state.view !== "story") return null;
+      const a = new Audio(files[name]); a.loop = loop; a.volume = 0;
+      a.play().then(() => fade(a, (vol ?? VOL[name] ?? 0.4) * (state.voice && state.playing ? 0.75 : 1), 350)).catch(() => {});
+      live.add(a); a.onended = () => live.delete(a);
+      if (dur) later(dur, () => stop(a));
+      return a;
+    }
+    return {
+      play, stop,
+      stopAll() { live.forEach((a) => stop(a, 400)); },
+      get on() { return on; },
+      toggle() { on = !on; localStorage.setItem("fitan-sfx", on ? "1" : "0"); if (!on) this.stopAll(); return on; },
+    };
+  })();
+
+  // ---------------- battlefield: two formations charge, fight, one side breaks ----------------
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function battlefield(ll, teams, { big = false, winner = 0 } = {}) {
+    const my = token;
+    const root = document.createElement("div"); root.className = "bf" + (big ? " big" : "");
+    root.innerHTML = `<div class="bf-dust"></div><div class="bf-fx"></div>`;
+    const fx = root.querySelector(".bf-fx");
+    const mk = L.marker(ll, { interactive: false, zIndexOffset: 800, icon: L.divIcon({ className: "", iconSize: [0, 0], html: "" }) }).addTo(animLayer);
+    mk.getElement().appendChild(root);
+    const per = big ? 21 : 15, sx = big ? 1.25 : 1.1;
+    const sol = [];
+    teams.forEach((tm, ti) => {
+      const dir = tm.dir; // -1 = enters from the left (faces right), +1 = from the right (faces left)
+      for (let k = 0; k < per; k++) {
+        const file = Math.floor(k / 3), rank = k % 3;
+        const sub = tm.parts[k % tm.parts.length];
+        const x = dir * (36 + file * 27) * sx + rnd(-3, 3), y = (rank - 1) * 24 * sx + (file % 2) * 10 + rnd(-2, 2);
+        const el = document.createElement("div");
+        el.className = "sol" + (dir > 0 ? " facel" : "");
+        el.style.cssText = `left:${x}px;top:${y}px;z-index:${Math.round(200 + y)};--c:${color(sub.side)}`;
+        el.innerHTML = `<div class="body">${k % 4 === 0 && sub.unit !== "light" ? '<div class="flag"></div>' : ""}${sprHTML(sub.unit, big ? 54 : 50)}</div>`;
+        root.appendChild(el);
+        sol.push({ el, team: ti, dir, file, x, y, alive: true });
+      }
+    });
+    const charge = 1300, melee = big ? 6200 : 5000;
+    // 1. charge
+    sol.forEach((s) => s.el.animate([{ transform: `translateX(${s.dir * 170}px)`, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translateX(0)", opacity: 1 }], { duration: charge + s.file * 90, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" }));
+    SFX.play("horn", { dur: 3500 });
+    const loop = SFX.play("battle", { loop: true });
+    // 2. melee
+    later(charge, () => {
+      document.body.classList.add("shake"); later(450, () => document.body.classList.remove("shake"));
+      const flash = document.createElement("i"); flash.className = "impact"; fx.appendChild(flash); setTimeout(() => flash.remove(), 700);
+      root.classList.add("fighting");
+      sol.forEach((s) => {
+        if (s.file > 1) return;
+        s.lunge = s.el.animate([{ transform: "translate(0,0) rotate(0)" }, { transform: `translate(${-s.dir * rnd(8, 14)}px,-2px) rotate(${-s.dir * 9}deg)` }, { transform: "translate(0,0) rotate(0)" }], { duration: rnd(360, 620), iterations: Infinity, delay: rnd(0, 300) });
+      });
+      every(120, () => { // sparks along the front
+        const sp = document.createElement("i"); sp.className = "spark";
+        sp.style.cssText = `left:${rnd(-14, 14)}px;top:${rnd(-30, 26)}px`;
+        fx.appendChild(sp); setTimeout(() => sp.remove(), 420);
+      });
+      every(260, () => { // arrows arcing from the rear ranks
+        const from = sol.filter((s) => s.alive && s.file >= 2); if (!from.length) return;
+        const s = from[Math.floor(Math.random() * from.length)], tx_ = -s.dir * rnd(40, 110), ty = rnd(-20, 20);
+        const ar = document.createElement("i"); ar.className = "arrow"; fx.appendChild(ar);
+        const kf = []; for (let i = 0; i <= 6; i++) { const f = i / 6, px = s.x + (tx_ - s.x) * f, py = s.y + (ty - s.y) * f - Math.sin(Math.PI * f) * 34, ang = Math.atan2((ty - s.y) / 6 - Math.cos(Math.PI * f) * 34 * Math.PI / 6, (tx_ - s.x) / 6) * 57.3; kf.push({ transform: `translate(${px}px,${py}px) rotate(${ang}deg)`, opacity: i === 6 ? 0 : 1 }); }
+        ar.animate(kf, { duration: 650, easing: "linear" }).onfinish = () => ar.remove();
+      });
+      every(850, () => SFX.play("clang", { vol: rnd(0.25, 0.5) }));
+      // casualties: the losing side loses more
+      sol.forEach((s) => {
+        const p = s.team === winner ? 0.18 : 0.55;
+        if (Math.random() < p) later(rnd(500, melee - 400), () => {
+          if (!s.alive) return; s.alive = false; s.lunge && s.lunge.cancel();
+          s.el.classList.add("fallen");
+          s.el.animate([{ transform: "rotate(0) translateY(0)" }, { transform: `rotate(${s.dir * 78}deg) translateY(8px)` }], { duration: 480, easing: "ease-in", fill: "forwards" });
+        });
+      });
+    });
+    // 3. one side breaks and flees; the winner plants its banner
+    later(charge + melee, () => {
+      if (my !== token) return;
+      root.classList.remove("fighting");
+      SFX.stop(loop, 1500);
+      sol.forEach((s) => {
+        if (!s.alive) return; s.lunge && s.lunge.cancel();
+        if (s.team !== winner) {
+          s.el.classList.toggle("facel"); // turn around
+          s.el.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${s.dir * rnd(200, 260)}px)`, opacity: 0 }], { duration: rnd(1400, 2000), easing: "ease-in", fill: "forwards" });
+        } else {
+          s.el.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-s.dir * 26}px)` }], { duration: 1600, easing: "ease-out", fill: "forwards" });
+        }
+      });
+      const w = teams[winner].parts[0];
+      const banner = document.createElement("div"); banner.className = "victory"; banner.style.setProperty("--c", color(w.side));
+      root.appendChild(banner);
+      SFX.play("horn", { dur: 3000, vol: 0.35 });
+    });
+    sceneEndAt = Math.max(sceneEndAt, performance.now() + charge + melee + 2200);
+    return root;
   }
   const km = (a, b) => a.distanceTo(b) / 1000;
   const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
@@ -131,11 +244,16 @@
         const flag = k === 0 || (an.unit !== "crowd" && k % 4 === 0);
         const cls = an.unit === "ship" ? "ship" : an.unit === "crowd" || an.unit === "footman" ? "slow" : "";
         const icon = L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="unit ${cls}" data-k="${k}" style="--c:${c}"><div class="u" style="margin-left:${dx}px;margin-top:${dy}px">${flag && an.unit !== "light" ? '<div class="flag"></div>' : ""}${sprHTML(an.unit)}</div></div>` });
-        const mk = L.marker(pts[0], { icon, interactive: false, keyboard: false }).addTo(animLayer);
+        // rear ranks sit lower on screen, so they must draw in front: order by row, then column
+        const mk = L.marker(pts[0], { icon, interactive: false, keyboard: false, zIndexOffset: row * 10 + col }).addTo(animLayer);
         list.push({ mk, delay: k * 110 });
       }
       const dest = an.path[an.path.length - 1];
-      units.push({ dest, list });
+      units.push({ dest, list, side: an.side, unit: an.unit, from: pts[pts.length - 2] });
+      const snd = an.unit === "ship" ? "ships" : an.unit === "horseman" || an.unit === "camel" || an.unit === "roman" ? "gallop" : an.unit === "footman" || an.unit === "crowd" ? "march" : null;
+      if (snd) SFX.play(snd, { loop: true, dur: dur + 600 });
+      const dusty = ["horseman", "camel", "roman", "footman", "crowd"].includes(an.unit);
+      let lastPuff = 0;
       let lab = null;
       const t0 = performance.now(), my = token;
       const step = (now) => {
@@ -150,6 +268,11 @@
             const a = map.latLngToLayerPoint(prev), b = map.latLngToLayerPoint(ll);
             const el = u.mk.getElement() && u.mk.getElement().querySelector(".u");
             if (el && Math.abs(b.x - a.x) > 0.3) el.classList.toggle("flip", b.x < a.x);
+          }
+          if (k === 0 && dusty && f > 0 && f < 1 && now - lastPuff > 170) { // dust kicked up behind the vanguard
+            lastPuff = now;
+            const p = L.marker(ll, { interactive: false, zIndexOffset: -50, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<i class="puff" style="--dx:${rnd(-8, 8)}px"></i>` }) }).addTo(animLayer);
+            setTimeout(() => animLayer.removeLayer(p), 1300);
           }
           if (k === 0) {
             const done = [pts[0]]; for (let i = 1; i < pts.length; i++) { if (cum[i] <= ease(f) * total) done.push(pts[i]); }
@@ -170,6 +293,7 @@
     area(an) {
       const circles = REG[an.region]; if (!circles) return;
       const c = color(an.side);
+      if (an.side === "dajjal") SFX.play("drone", { dur: 9000 });
       const shapes = circles.map(([la, ln, r]) => L.circle([la, ln], { radius: r * 1000, color: c, weight: 0, fillColor: c, fillOpacity: 0, className: "area-path", interactive: false }).addTo(areaLayer));
       requestAnimationFrame(() => shapes.forEach((s) => s.setStyle({ fillOpacity: an.side === "neutral" ? 0.12 : 0.2 })));
       if (an.label) later(600, () => label(L.latLng(circles[0][0], circles[0][1]), tx(an.label), an.side, "center", [0, 0]));
@@ -192,11 +316,39 @@
     },
     battle(an) {
       const ll = pos(an.at); if (!ll) return;
-      L.marker(ll, { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="battle${an.big ? " big" : ""}"><div class="smoke"></div><div class="b">⚔️</div></div>` }) }).addTo(animLayer);
-      if (an.label) label(ll, tx(an.label), "fire", "top", [0, an.big ? -46 : -32]);
+      if (an.symbolic) { // no fighting figures: a quiet marker only
+        L.marker(ll, { interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="battle${an.big ? " big" : ""}"><div class="smoke"></div><div class="b">⚔️</div></div>` }) }).addTo(animLayer);
+        if (an.label) label(ll, tx(an.label), "fire", "top", [0, -32]);
+        return;
+      }
+      // the armies that marched here leave the map and enter the battlefield
+      const groups = units.filter((u) => u.dest === an.at && u.side);
+      groups.forEach((g) => { g.done = true; g.list.forEach((x) => { const el = x.mk.getElement(); if (el) { el.style.transition = "opacity .5s"; el.style.opacity = "0"; } }); });
+      const parts = []; // one entry per side, with where it came from
+      groups.forEach((g) => { const p = parts.find((x) => x.side === g.side); if (p) p.n += g.list.length; else parts.push({ side: g.side, unit: g.unit === "light" ? "horseman" : g.unit, n: g.list.length, from: g.from }); });
+      const win = an.win || (parts.length ? parts.slice().sort((a, b) => b.n - a.n)[0].side : "neutral");
+      if (!parts.some((p) => p.side === win)) parts.push({ side: win, unit: "horseman", n: 4 });
+      if (parts.length < 2) parts.push({ side: an.vs || "neutral", unit: an.vsUnit || (an.vs === "rum" ? "roman" : "footman"), n: 4 });
+      const W = parts.filter((p) => p.side === win), Lo = parts.filter((p) => p.side !== win);
+      const lng = (p) => (p.from ? p.from.lng : ll.lng + (p === W[0] ? -1 : 1));
+      const wDir = lng(W[0]) <= ll.lng ? -1 : 1;
+      const teams = [{ parts: W, dir: wDir }, { parts: Lo, dir: -wDir }];
+      // camera dives into the battle, centred in the open part of the map (beside the card)
+      const z = Math.max(map.getZoom(), an.big ? 6.4 : 6.7), cardW = window.innerWidth > 980 ? 470 : 0;
+      const c = map.unproject(map.project(ll, z).add([(state.lang === "ar" ? 1 : -1) * cardW / 2, -40]), z);
+      map.flyTo(c, z, { duration: 1.1, easeLinearity: 0.2 });
+      battlefield(ll, teams, { big: an.big, winner: 0 });
+      if (an.label) label(ll, tx(an.label), "fire", "top", [0, an.big ? -78 : -66]);
+      if (curSc) later(9200, () => frame(sceneBounds(curSc)));
     },
+    dissolve(an) { // followers melt away before the light (Ludd)
+      units.filter((u) => u.dest === an.at && u.side === an.side).forEach((u) => u.list.forEach((x, k) => setTimeout(() => { const el = x.mk.getElement(); if (el) el.querySelector(".unit").classList.add("sink"); }, 300 + k * 260)));
+      const ll = pos(an.at); if (ll && an.label) label(ll, tx(an.label), an.side, "bottom", [0, 30]);
+    },
+    sfx(an) { SFX.play(an.name, { dur: (an.dur || 0) * 1000 }); },
     glow(an) {
       const ll = pos(an.at); if (!ll) return;
+      SFX.play("shimmer", { dur: 5000 });
       L.marker(ll, { interactive: false, zIndexOffset: 600, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="glow${an.big ? " big" : ""}" style="--c:${color(an.side)}"><div class="ray"></div><div class="g"></div></div>` }) }).addTo(animLayer);
       if (an.label) label(ll, tx(an.label), an.side, "top", [0, an.big ? -70 : -50]);
     },
@@ -206,6 +358,7 @@
       if (an.label) label(ll, tx(an.label), "isa", "bottom", [0, 30]);
     },
     fires(an) {
+      SFX.play("fire", { loop: true, dur: 7000 });
       [].concat(an.at).forEach((id, j) => {
         const c = pos(id); if (!c) return;
         for (let k = 0; k < 3; k++) {
@@ -216,6 +369,7 @@
     },
     swallow(an) {
       const ll = pos(an.at); if (!ll) return;
+      SFX.play("rumble", { dur: 6000 }); later(300, () => { document.body.classList.add("shake"); later(900, () => document.body.classList.remove("shake")); });
       L.marker(ll, { interactive: false, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="crack"><div class="c"></div></div>` }) }).addTo(animLayer);
       later(900, () => units.filter((u) => u.dest === an.at).forEach((u) => u.list.forEach((x, k) => setTimeout(() => { const el = x.mk.getElement(); if (el) el.querySelector(".unit").classList.add("sink"); }, k * 120))));
       if (an.label) later(1200, () => label(ll, tx(an.label), "sufyani", "bottom", [0, 30]));
@@ -233,6 +387,7 @@
       const pts = an.path.map(pos).filter(Boolean);
       const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + km(pts[i - 1], pts[i]));
       const total = cum[cum.length - 1], dur = 9000;
+      SFX.play("fire", { loop: true, dur: dur });
       const mk = L.marker(pts[0], { interactive: false, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="firefront"><div class="ff"></div></div>` }) }).addTo(animLayer);
       const glow = L.polyline([pts[0]], { color: "#ff6a00", weight: 26, opacity: 0.35, lineCap: "round", interactive: false }).addTo(areaLayer);
       const lab = an.label ? label(pts[0], tx(an.label), "fire") : null;
@@ -248,9 +403,9 @@
       sceneEndAt = Math.max(sceneEndAt, performance.now() + dur);
     },
     beast(an) { H.march({ ...an, unit: "beast", side: "dabba", n: 1 }); },
-    drought() { document.body.classList.add("drought"); },
-    sunwest() { $("#fx").innerHTML = `<div class="sunwest-overlay"></div><div class="sunwest-sun"></div>`; sceneEndAt = Math.max(sceneEndAt, performance.now() + 10000); },
-    fadeall() { $("#fx").innerHTML = `<div class="fadeall"></div>`; sceneEndAt = Math.max(sceneEndAt, performance.now() + 7000); },
+    drought() { document.body.classList.add("drought"); SFX.play("wind", { loop: true, dur: 9000 }); },
+    sunwest() { SFX.play("drone", { dur: 10000 }); later(2500, () => SFX.play("boom")); $("#fx").innerHTML = `<div class="sunwest-overlay"></div><div class="sunwest-sun"></div>`; sceneEndAt = Math.max(sceneEndAt, performance.now() + 10000); },
+    fadeall() { SFX.play("boom"); SFX.play("drone", { dur: 7000 }); $("#fx").innerHTML = `<div class="fadeall"></div>`; sceneEndAt = Math.max(sceneEndAt, performance.now() + 7000); },
   };
 
   function sceneBounds(sc) {
@@ -269,12 +424,20 @@
     else map.flyToBounds(b.pad(0.12), opt);
   }
 
+  function titleCard(sc) {
+    const fx = $("#fx"), el = document.createElement("div");
+    el.className = "titlecard " + sc.act;
+    el.innerHTML = `<div class="tc-act">${esc(t(sc.act))} · ${esc(tx(sc.when))}</div><div class="tc-title">${esc(tx(sc.title))}</div>`;
+    fx.appendChild(el); later(2600, () => el.classList.add("out")); later(3600, () => el.remove());
+  }
+
   // ---------------- sequence / threads ----------------
   const seq = () => (state.thread ? SC.filter((s) => s.figures.includes(state.thread)) : SC);
   function show(i, { auto } = {}) {
     clearScene();
     state.idx = i;
-    const sc = SC[i];
+    const sc = SC[i]; curSc = sc;
+    titleCard(sc);
     state.seen.add(sc.id);
     sceneEndAt = performance.now() + 1500;
     renderCard(sc);
@@ -368,7 +531,7 @@
           <span class="num">${t("scene")} ${pos_} ${t("of")} ${list.length}${state.thread ? " · " + esc(tx(FIG.get(state.thread))) : ""}</span></div>
         <div class="body">
           <h1>${esc(tx(sc.title))}</h1>
-          <div class="meta"><span class="pill when">⏳ ${esc(tx(sc.when))}</span><button class="pill today" id="todayBtn" title="${t("today")}">🗺️ ${t("today")}: ${esc(tx(sc.today))}</button></div>
+          <div class="meta">${sc.variant ? `<span class="pill variant">↔ ${t("variantL")}</span>` : ""}<span class="pill when">⏳ ${esc(tx(sc.when))}</span><button class="pill today" id="todayBtn" title="${t("today")}">🗺️ ${t("today")}: ${esc(tx(sc.today))}</button></div>
           <div class="narr">${sentences.map((s) => `<span class="s">${esc(s)}</span>`).join(" ")}</div>
           ${q && q.ar ? `<div class="sec">${t("quote")}</div><div class="quote"><div class="qa">«${esc(q.ar)}»</div>${state.lang === "en" ? `<div class="qe">“${esc(q.en)}”</div>` : ""}
             <div class="qs">${t("narration")} #${esc(q.id)} · <a href="explorer.html#narr=${encodeURIComponent(q.id)}" target="_blank" rel="noopener">${t("read")} ↗</a></div></div>` : ""}
@@ -503,6 +666,9 @@
   $("#nextBtn").onclick = () => { closeIntro(); setView("story"); next(1); };
   $("#prevBtn").onclick = () => { closeIntro(); setView("story"); next(-1); };
   $("#langBtn").onclick = () => { state.lang = state.lang === "ar" ? "en" : "ar"; stopVoice(); applyLang(); };
+  const sfxBtn = $("#sfxBtn");
+  const paintSfx = () => { sfxBtn.classList.toggle("off", !SFX.on); sfxBtn.title = SFX.on ? "Sound effects on" : "Sound effects off"; };
+  sfxBtn.onclick = () => { SFX.toggle(); paintSfx(); }; paintSfx();
   $("#voiceBtn").onclick = () => { state.voice = !state.voice; $("#voiceBtn").classList.toggle("off", !state.voice); $("#voiceBtn").textContent = state.voice ? "🔊" : "🔇"; if (state.playing) speak(SC[state.idx], token); };
   document.querySelectorAll(".nav [data-view]").forEach((b) => (b.onclick = () => { closeIntro(); setView(b.dataset.view); if (b.dataset.view === "story" && !document.querySelector("#card .body")) show(state.idx); }));
   document.addEventListener("keydown", (e) => {

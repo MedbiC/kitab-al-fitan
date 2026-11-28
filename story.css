@@ -236,3 +236,57 @@ body.today #map .leaflet-tile-pane { filter: none; }
 }
 
 @media (max-width: 1400px) { .acts { grid-template-columns: 1fr; } .acts .legend { display: none; } }
+
+/* ===================== battlefield ===================== */
+.bf { position: relative; width: 0; height: 0; pointer-events: none; }
+.bf .sol { position: absolute; width: 0; height: 0; }
+.bf .sol .body { position: absolute; left: -25px; top: -42px; width: 50px; height: 50px; }
+.bf.big .sol .body { left: -27px; top: -46px; width: 54px; height: 54px; }
+.bf .sol img, .bf .sol .emo { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 2px rgba(0,0,0,.45)); }
+.bf .sol .emo { font-size: 28px; line-height: 40px; text-align: center; }
+.bf .sol.facel img, .bf .sol.facel .emo { transform: scaleX(-1); }
+.bf.fighting .sol .body { animation: jostle .28s ease-in-out infinite alternate; }
+.bf .sol .flag { position: absolute; left: 24px; top: -14px; width: 3px; height: 26px; background: #3b2a1a; z-index: 2; }
+.bf .sol.facel .flag { left: 12px; }
+.bf .sol .flag::after { content: ""; position: absolute; left: 3px; top: 0; width: 18px; height: 12px; background: var(--c); clip-path: polygon(0 0, 100% 0, 75% 50%, 100% 100%, 0 100%); animation: wave .7s ease-in-out infinite alternate; transform-origin: left center; }
+.bf .sol.facel .flag::after { left: auto; right: 3px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 25% 50%); transform-origin: right center; }
+.bf .sol.fallen { z-index: 150 !important; }
+.bf .sol.fallen .body { animation: none; filter: grayscale(.85) brightness(.75); opacity: .7; }
+.bf .sol.fallen .flag { display: none; }
+@keyframes jostle { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+.bf-dust { position: absolute; left: -210px; top: -120px; width: 420px; height: 220px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(150,118,80,.55), rgba(150,118,80,.18) 55%, transparent 72%); opacity: 0; transform: scale(.5); transition: opacity 1.2s, transform 2.4s; z-index: 1; }
+.bf.fighting .bf-dust { opacity: 1; transform: scale(1.05); animation: dustpulse 1.6s ease-in-out infinite alternate; }
+.bf.big .bf-dust { left: -260px; top: -140px; width: 520px; height: 260px; }
+@keyframes dustpulse { from { filter: blur(1px); } to { filter: blur(4px); transform: scale(1.12); } }
+.bf-fx { position: absolute; left: 0; top: 0; z-index: 600; }
+.bf .spark { position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: radial-gradient(#fff 0, #ffe27a 25%, #ff8a00 50%, transparent 70%); animation: spark .42s ease-out forwards; mix-blend-mode: screen; }
+.bf .spark::before, .bf .spark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 2px; margin: -1px -13px; background: linear-gradient(90deg, transparent, #fff3b0, transparent); transform: rotate(35deg); }
+.bf .spark::after { transform: rotate(-35deg); }
+@keyframes spark { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.bf .arrow { position: absolute; left: 0; top: -14px; width: 16px; height: 2px; margin-left: -8px; background: linear-gradient(90deg, #6b4a2a 70%, #e8e2d0 70%); border-radius: 1px; }
+.bf .victory { position: absolute; left: -2px; top: -88px; width: 4px; height: 70px; background: #3b2a1a; z-index: 700; transform-origin: bottom; animation: plant .7s cubic-bezier(.2,1.6,.4,1) forwards; transform: scaleY(0); }
+.bf .victory::after { content: ""; position: absolute; left: 4px; top: 2px; width: 44px; height: 28px; background: var(--c); clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%); animation: wave .6s ease-in-out infinite alternate; transform-origin: left center; box-shadow: 0 0 18px var(--c); }
+@keyframes plant { to { transform: scaleY(1); } }
+.puff { position: absolute; left: -9px; top: -10px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(rgba(160,128,90,.55), transparent 70%); animation: puff 1.25s ease-out forwards; }
+@keyframes puff { from { transform: translate(0, 0) scale(.5); opacity: .9; } to { transform: translate(var(--dx), -10px) scale(2.6); opacity: 0; } }
+body.shake #map { animation: shake .45s linear; }
+@keyframes shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-5px,3px); } 40% { transform: translate(5px,-3px); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(3px,2px); } }
+
+/* ===================== cinematic title card ===================== */
+.titlecard { position: absolute; left: 50%; top: 22%; transform: translate(-50%, 10px); text-align: center; pointer-events: none; z-index: 30; opacity: 0; animation: tcin .9s .15s ease-out forwards; text-shadow: 0 2px 18px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.9); color: #fff6e0; width: min(70vw, 760px); }
+.lang-ar .titlecard { left: calc(50% - 215px); }
+.lang-en .titlecard { left: calc(50% + 215px); }
+.titlecard .tc-act { font: 600 15px var(--ar-ui); letter-spacing: .04em; color: #f3d48b; margin-bottom: 6px; }
+.titlecard .tc-title { font: 700 clamp(30px, 4.2vw, 54px)/1.15 "Amiri", serif; }
+.lang-en .titlecard .tc-title { font-family: "Cormorant Garamond", serif; }
+.titlecard::before { content: ""; position: absolute; inset: -30px -60px; background: radial-gradient(ellipse at center, rgba(20,14,8,.55), transparent 70%); z-index: -1; }
+.titlecard.out { animation: tcout 1s ease-in forwards; }
+@keyframes tcin { to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes tcout { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -12px); } }
+@media (max-width: 980px) { .lang-ar .titlecard, .lang-en .titlecard { left: 50%; top: 14%; } }
+
+.pill.variant { background: #f3e2b8; color: #7a4b00; border: 1px dashed #b07d1d; }
+.icon.off { opacity: .45; filter: grayscale(1); }
+
+.bf .impact { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(rgba(255,250,220,.95), rgba(255,200,90,.5) 35%, transparent 70%); animation: impact .65s ease-out forwards; mix-blend-mode: screen; }
+@keyframes impact { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
