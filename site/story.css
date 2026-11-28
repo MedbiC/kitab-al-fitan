@@ -290,3 +290,28 @@ body.shake #map { animation: shake .45s linear; }
 
 .bf .impact { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(rgba(255,250,220,.95), rgba(255,200,90,.5) 35%, transparent 70%); animation: impact .65s ease-out forwards; mix-blend-mode: screen; }
 @keyframes impact { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+
+/* ===================== chapters ===================== */
+.chapters .phase { font: 700 20px var(--ar); margin: 26px 0 10px; padding-inline-start: 12px; border-inline-start: 5px solid var(--pc); }
+.lang-en .chapters .phase { font-family: var(--en-title); }
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.chcard { text-align: start; background: #fffaf0; border: 1px solid #e3d3b2; border-radius: 10px; padding: 0; overflow: hidden; cursor: pointer; transition: transform .15s, box-shadow .15s; font: inherit; color: inherit; }
+.chcard:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(60,40,10,.18); }
+.chcard .cimg { height: 92px; background: linear-gradient(135deg, var(--pc), #2b2118) center/cover; position: relative; }
+.chcard .cn { position: absolute; inset-inline-start: 8px; top: 8px; background: rgba(20,14,8,.78); color: #f3d48b; font-weight: 700; border-radius: 6px; padding: 1px 8px; font-size: 14px; }
+.chcard .cv { position: absolute; inset-inline-end: 8px; top: 8px; font-size: 13px; background: rgba(255,250,240,.85); border-radius: 6px; padding: 0 5px; }
+.chcard .ct { padding: 8px 10px 2px; font-weight: 700; font-size: 14.5px; line-height: 1.35; min-height: 40px; }
+.chcard .cm { padding: 2px 10px 10px; color: var(--ink-soft); font-size: 12.5px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.chtrack .act-seg.ch { border-top: 3px solid var(--pc); }
+.chtrack .act-seg.ch h3 { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chtrack .dot.num { width: 20px; height: 20px; font-size: 9.5px; line-height: 20px; padding: 0; color: #fff; background: var(--pc) !important; border-radius: 50%; text-align: center; font-weight: 700; }
+.chtrack .dot.num.on { outline: 2px solid #f3d48b; transform: scale(1.25); }
+.quote.small { padding: 8px 12px; margin-bottom: 6px; }
+.quote.small .qa { font-size: 15px; }
+.pin { position: relative; width: 0; height: 0; }
+.pin i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #b8862b; border: 2px solid #fff8e8; box-shadow: 0 0 0 0 rgba(184,134,43,.7); animation: pinpop .5s cubic-bezier(.2,1.8,.4,1) both, pinpulse 2s 0.5s infinite; }
+@keyframes pinpop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes pinpulse { 0% { box-shadow: 0 0 0 0 rgba(184,134,43,.7); } 100% { box-shadow: 0 0 0 18px rgba(184,134,43,0); } }
+.acts .track.chtrack { overflow-x: auto; scrollbar-width: thin; }
+.chtrack .act-seg.ch { min-width: max-content; }
+.chtrack .dot.num { width: 18px; height: 18px; line-height: 18px; }

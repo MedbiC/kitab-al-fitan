@@ -3,6 +3,8 @@
 A narrated, animated history book of *Kitab al-Fitan* by Nu'aym ibn Hammad al-Marwazi (d. 228 AH / 843 CE), built from `alftn-naim-bn-hmad.pdf`. Arabic first, with an English toggle.
 
 - **The story** (`index.html`): 37 scenes in three acts (past, present at 1448 AH, and what the book says is to come). Each scene has a painted illustration, an animated map (armies on horseback, battles, buildings, trees), a voiceover with the current sentence highlighted, a verbatim quote with its narration number, and where the place is today.
+- **Story by chapter**: each of the book's 64 chapters has its own narrated story (Arabic and English), its places on the map, quotes from its reports, and links to its scenes in the whole story.
+- **Battles and sound**: armies charge, fight and break on the map; original sound effects (hooves, steel, earthquake, fire, wind) play under the narration and can be muted with 🥁.
 - **The figures**: every figure (the Mahdi, the Sufyani, Jesus, the Dajjal…) has a page with a web of connections counted from the narrations, typed relations with narration numbers, the chapters that mention them, and a "watch their story" button that plays only their scenes.
 - **The sources** (`explorer.html`): the full map and search over all 2,002 narrations.
 
@@ -41,6 +43,8 @@ The `site/` folder also works on any other static host (Netlify, Cloudflare Page
 | `kb/events.js` | The curated storyline: 52 events with phase, time type, places, movement routes and the narrations that support them |
 | `kb/figures.js` | 17 figures and the typed relations between them, each with narration numbers |
 | `kb/story.js` | The 37 story scenes: voiceover script (Arabic and English), quote, art prompt and map animation |
+| `kb/chapter-stories.js` | The 64 chapter stories (Arabic, English, supporting narration ids, figures, places), written from each chapter's narrations |
+| `kb/voice-ar.js` | Fully diacritized Arabic voiceover script for the 39 scenes |
 | `kb/build.js` | Parses all 2,002 narrations, resolves scene quotes, counts figure co-occurrences, and writes `site/data/kb.js`, `kb.json` and `story.js` |
 | `kb/optimize-assets.sh` | Resizes the original illustrations in `assets-src/` (not committed) into `site/assets/` and runs `kb/assets.js` |
 | `site/` | The website: `index.html` + `story.js` (story player), `explorer.html` + `app.js` (sources), `assets/` (art, sprites, portraits, voice) |
@@ -61,4 +65,4 @@ node kb/build.js
 
 ## Caveats
 
-The illustrations and the voiceover (Grady voice) are AI-generated. Places, tags, years and the "source of the report" class are detected automatically and are approximate. Ancient sites and regions have approximate coordinates, and routes are illustrative. Hadith scholars consider much of this book weak, so verify a report's grading before relying on it.
+The illustrations, voiceover (Grady voice; Arabic via ElevenLabs v4) and sound effects are AI-generated. The book often has conflicting reports; the whole story follows one consistent line and says where the book differs. Places, tags, years and the "source of the report" class are detected automatically and are approximate. Ancient sites and regions have approximate coordinates, and routes are illustrative. Hadith scholars consider much of this book weak, so verify a report's grading before relying on it.

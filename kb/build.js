@@ -292,7 +292,13 @@ for (let i = 0; i < figures.length; i++) for (let j = i + 1; j < figures.length;
   const both = narrations.filter((r) => (r.g || []).includes(a.tag) && (r.g || []).includes(b.tag));
   if (both.length) co.push({ a: a.id, b: b.id, count: both.length, refs: both.map((r) => r.id) });
 }
-const STORY = { scenes: scenesOut, figures, relations, figStats, cooccur: co, waypoints: WAYPOINTS };
+// ---- chapter stories: one narrated story per chapter of the book ----
+const chapterStories = require("./chapter-stories.js").map((c) => {
+  const narr = narrations.filter((n) => c.refs.includes(String(n.id)));
+  return { ...c, scenes: scenesOut.filter((sc) => (sc.chapters || []).includes(c.ch)).map((sc) => sc.id),
+    quotes: c.refs.map((id) => { const n = narrations.find((x) => String(x.id) === String(id)); return n ? { id: n.id, ar: norm(n.t).slice(n.m || 0).trim().slice(0, 220) } : null; }).filter(Boolean) };
+});
+const STORY = { scenes: scenesOut, figures, relations, figStats, cooccur: co, waypoints: WAYPOINTS, chapters: chapterStories };
 fs.writeFileSync(path.join(ROOT, "site", "data", "story.js"), "window.STORY = " + JSON.stringify(STORY) + ";\n");
 console.log(`story: ${scenesOut.length} scenes (${["past", "present", "future"].map((a) => a + " " + scenesOut.filter((s) => s.act === a).length).join(", ")}); quotes resolved: ${scenesOut.filter((s) => s.quote && s.quote.ar).length}`);
 console.log("figures: " + figures.map((f) => `${f.id}:${figStats[f.id].count}n/${figStats[f.id].scenes.length}s`).join(" "));
