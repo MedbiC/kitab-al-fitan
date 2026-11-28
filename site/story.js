@@ -453,12 +453,14 @@
     const maxCo = Math.max(1, ...others.map(([, i]) => (i.co || {}).count || 0));
     const svg = `<svg viewBox="0 0 ${W} ${Hh}" role="img">
       ${nodes.map((n) => { const w = 1.5 + (((n.info.co || {}).count || 0) / maxCo) * 9; const of = FIG.get(n.oid); return `<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="${of.color}" stroke-opacity=".55" stroke-width="${w}" ${n.info.rel ? "" : 'stroke-dasharray="4 4"'}/>`; }).join("")}
-      ${nodes.map((n) => { const of = FIG.get(n.oid); const c = (n.info.co || {}).count; return `<g class="nd" data-fig="${n.oid}" style="cursor:pointer"><circle cx="${n.x}" cy="${n.y}" r="24" fill="${of.color}" stroke="#fff8e8" stroke-width="3"/>
-        <text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">${esc(initial(of.ar))}</text>
+      <defs>${[id, ...nodes.map((n) => n.oid)].filter((x) => A.cast[x]).map((x) => `<clipPath id="cp-${x}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>`).join("")}</defs>
+      ${nodes.map((n) => { const of = FIG.get(n.oid); const c = (n.info.co || {}).count; const im = A.cast[n.oid]; return `<g class="nd" data-fig="${n.oid}" style="cursor:pointer"><circle cx="${n.x}" cy="${n.y}" r="27" fill="${of.color}"/>
+        ${im ? `<image href="${im}" x="${n.x - 24}" y="${n.y - 24}" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp-${n.oid})"/>` : `<text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">${esc(initial(of.ar))}</text>`}
         <text x="${n.x}" y="${n.y + 42}" text-anchor="middle" font-size="13" fill="#2b2118" font-weight="600">${esc(tx(of))}</text>
         ${c ? `<text x="${n.x}" y="${n.y + 57}" text-anchor="middle" class="lbl">${c} ${t("together")}</text>` : ""}</g>`; }).join("")}
-      <circle cx="${cx}" cy="${cy}" r="40" fill="${f.color}" stroke="#a87b2d" stroke-width="4"/>
-      <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">${esc(tx(f))}</text></svg>`;
+      <circle cx="${cx}" cy="${cy}" r="44" fill="${f.color}" stroke="#a87b2d" stroke-width="4"/>
+      ${A.cast[id] ? `<image href="${A.cast[id]}" x="${cx - 40}" y="${cy - 40}" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp-${id})"/>
+      <text x="${cx}" y="${cy + 66}" text-anchor="middle" fill="#2b2118" font-size="17" font-weight="700">${esc(tx(f))}</text>` : `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">${esc(tx(f))}</text>`}</svg>`;
     const chs = Object.entries(st.byChapter).sort((a, b) => b[1] - a[1]);
     const maxC = Math.max(1, ...chs.map((c) => c[1]));
     const scenes = st.scenes.map((sid) => SC.find((s) => s.id === sid));

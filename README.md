@@ -1,6 +1,12 @@
 # Atlas of Kitab al-Fitan
 
-An interactive map and knowledge base for *Kitab al-Fitan* by Nu'aym ibn Hammad al-Marwazi (d. 228 AH / 843 CE), built from `alftn-naim-bn-hmad.pdf`.
+A narrated, animated history book of *Kitab al-Fitan* by Nu'aym ibn Hammad al-Marwazi (d. 228 AH / 843 CE), built from `alftn-naim-bn-hmad.pdf`. Arabic first, with an English toggle.
+
+- **The story** (`index.html`): 37 scenes in three acts (past, present at 1448 AH, and what the book says is to come). Each scene has a painted illustration, an animated map (armies on horseback, battles, buildings, trees), a voiceover with the current sentence highlighted, a verbatim quote with its narration number, and where the place is today.
+- **The figures**: every figure (the Mahdi, the Sufyani, Jesus, the Dajjal…) has a page with a web of connections counted from the narrations, typed relations with narration numbers, the chapters that mention them, and a "watch their story" button that plays only their scenes.
+- **The sources** (`explorer.html`): the full map and search over all 2,002 narrations.
+
+The Prophet ﷺ, Jesus and the Mahdi are never shown with a face; they appear as light or from behind.
 
 ## Run it
 
@@ -33,8 +39,11 @@ The `site/` folder also works on any other static host (Netlify, Cloudflare Page
 | `kb/places.js` | Gazetteer of about 100 historical places with Arabic spelling variants and modern coordinates |
 | `kb/tags.js` | Figures, peoples and signs detected by keyword (the Sufyani, the Mahdi, the Dajjal, the Romans, black banners…) |
 | `kb/events.js` | The curated storyline: 52 events with phase, time type, places, movement routes and the narrations that support them |
-| `kb/build.js` | Parses all 2,002 narrations and writes `site/data/kb.js` and `site/data/kb.json` |
-| `site/` | The website (Leaflet map, storyline player, Hijri timeline, place and narration browser) |
+| `kb/figures.js` | 17 figures and the typed relations between them, each with narration numbers |
+| `kb/story.js` | The 37 story scenes: voiceover script (Arabic and English), quote, art prompt and map animation |
+| `kb/build.js` | Parses all 2,002 narrations, resolves scene quotes, counts figure co-occurrences, and writes `site/data/kb.js`, `kb.json` and `story.js` |
+| `kb/optimize-assets.sh` | Resizes the original illustrations in `assets-src/` (not committed) into `site/assets/` and runs `kb/assets.js` |
+| `site/` | The website: `index.html` + `story.js` (story player), `explorer.html` + `app.js` (sources), `assets/` (art, sprites, portraits, voice) |
 
 After editing anything in `kb/`, rebuild:
 
@@ -52,4 +61,4 @@ node kb/build.js
 
 ## Caveats
 
-Places, tags, years and the "source of the report" class are detected automatically and are approximate. Ancient sites and regions have approximate coordinates, and routes are illustrative. Hadith scholars consider much of this book weak, so verify a report's grading before relying on it.
+The illustrations and the voiceover (Grady voice) are AI-generated. Places, tags, years and the "source of the report" class are detected automatically and are approximate. Ancient sites and regions have approximate coordinates, and routes are illustrative. Hadith scholars consider much of this book weak, so verify a report's grading before relying on it.
