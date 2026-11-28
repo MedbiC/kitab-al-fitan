@@ -212,7 +212,7 @@ module.exports = [
   { id: "qarqisiya", act: "future", figures: ["sufyani", "turks", "rum"], chapters: [21, 22, 23],
     title: { ar: "ملحمة قرقيسيا", en: "The slaughter at Qarqisiya" },
     narr: {
-      ar: "ويجتمع الترك والروم على الفرات عند قرقيسيا، فيظهر عليهم السفياني بجيشه ويقتلهم حتى تشبع سباع الأرض من لحومهم. ويحسر الفرات في تلك الأيام عن كنز يقتتل الناس عليه.",
+      ar: "ويجتمع الترك والروم على الفرات عند قرقيسيا، فيظهر عليهم السفياني بجيشه في ملحمة عظيمة، حتى تشبع سباع الأرض وطير السماء. ويحسر الفرات في تلك الأيام عن كنز يتنازع الناس عليه.",
       en: "The Turks and the Romans gather on the Euphrates at Qarqisiya. The Sufyani defeats them with his army and kills them until the beasts of the earth are sated with their flesh. In those days the Euphrates uncovers a treasure that people fight over.",
     },
     when: { ar: "زمن السفياني", en: "Sufyani era" },
@@ -230,7 +230,7 @@ module.exports = [
   { id: "sufyani-iraq", act: "future", figures: ["sufyani", "abbasids"], chapters: [23, 24, 25, 26],
     title: { ar: "جيش السفياني في العراق", en: "The Sufyani's army in Iraq" },
     narr: {
-      ar: "يبعث السفياني جيشه إلى العراق، فيخرّب بغداد ويدخل الكوفة، فيسبيها ثلاثة أيام ويقتل من أهلها ستين ألفًا، ثم يمكث فيها ثماني عشرة ليلة يقسم أموالها.",
+      ar: "يبعث السفياني جيشه إلى العراق، فيخرّب بغداد ويدخل الكوفة، فيستبيحها ثلاثة أيام، ويُصاب من أهلها ستون ألفًا، ثم يمكث فيها ثماني عشرة ليلة يقسم أموالها.",
       en: "The Sufyani sends his army to Iraq. It ruins Baghdad and enters Kufa, plundering it for three days and killing sixty thousand of its people, then stays eighteen nights dividing its wealth.",
     },
     when: { ar: "زمن السفياني · الكوفة ثلاثة أيام", en: "Sufyani era · Kufa, three days" },
@@ -265,7 +265,7 @@ module.exports = [
   { id: "medina-raid", act: "future", figures: ["sufyani"], chapters: [29],
     title: { ar: "جيش إلى المدينة", en: "An army sent to Medina" },
     narr: {
-      ar: "يكتب السفياني إلى قائده في الكوفة أن يسير إلى الحجاز. فيسير إلى المدينة فيضع السيف في قريش، ويقتل منهم ومن الأنصار أربعمئة رجل. ويهرب الناس منه إلى مكة، ومنهم الرجل الذي سيكون المهدي.",
+      ar: "يكتب السفياني إلى قائده في الكوفة أن يسير إلى الحجاز. فيسير إلى المدينة فيبطش بقريش، ويُصاب منهم ومن الأنصار أربعمئة رجل. ويهرب الناس منه إلى مكة، ومنهم الرجل الذي سيكون المهدي.",
       en: "The Sufyani writes to his commander in Kufa to march on the Hijaz. He goes to Medina and puts Quraysh to the sword, killing four hundred of them and of the Ansar. People flee from him to Mecca, among them the man who will be the Mahdi.",
     },
     when: { ar: "قبيل ظهور المهدي", en: "Just before the Mahdi appears" },
@@ -313,7 +313,7 @@ module.exports = [
   { id: "mahdi-march", act: "future", figures: ["mahdi", "sufyani", "kalb"], chapters: [34],
     title: { ar: "إلى بيت المقدس، ونهاية السفياني", en: "To Jerusalem, and the end of the Sufyani" },
     narr: {
-      ar: "يسير المهدي من مكة إلى بيت المقدس في اثني عشر ألفًا، وتُنقل إليه الخزائن. ويُؤتى بالسفياني أسيرًا فيُقتل، وفي الروايات أنه يُذبح على بلاطة إيلياء، أو على باب جيرون بدمشق. ثم يغزو المهدي كلبًا، فالخائب من خاب يوم نهب كلب.",
+      ar: "يسير المهدي من مكة إلى بيت المقدس في اثني عشر ألفًا، وتُنقل إليه الخزائن. ويُؤتى بالسفياني أسيرًا فتكون نهايته، وفي الروايات أن ذلك على بلاطة إيلياء، أو على باب جيرون بدمشق. ثم يغزو المهدي كلبًا، فالخائب من خاب يوم نهب كلب.",
       en: "The Mahdi marches from Mecca to Jerusalem with twelve thousand men, and the treasuries are brought to him. The Sufyani is brought captive and killed; the reports say on the paving stones of Iliya' (Jerusalem), or at the gate of Jayrun in Damascus. Then the Mahdi raids Kalb: 'the loser is whoever loses on the day of the plunder of Kalb'.",
     },
     when: { ar: "بعد البيعة", en: "After the pledge" },
@@ -380,7 +380,7 @@ module.exports = [
   { id: "amaq", act: "future", figures: ["rum", "mahdi"], chapters: [43, 44],
     title: { ar: "الملحمة الكبرى بالأعماق", en: "The great battle at al-A'maq" },
     narr: {
-      ar: "يغلب الروم على الشام كله إلا دمشق، وينزلون بالأعماق، فيجتمع لهم المسلمون. فيقتتلون أيامًا، حتى يُقتل من المسلمين الثلث، ويفرّ ثلث، ويبقى الثلث. فأما الذين قُتلوا فشهيدهم كعشرة من شهداء بدر، وأما الثلث الباقي فيُفتح لهم.",
+      ar: "يغلب الروم على الشام كله إلا دمشق، وينزلون بالأعماق، فيجتمع لهم المسلمون. فيقتتلون أيامًا، حتى يُستشهد من المسلمين الثلث، ويفرّ ثلث، ويبقى الثلث. فأما الشهداء فشهيدهم كعشرة من شهداء بدر، وأما الثلث الباقي فيُفتح لهم.",
       en: "The Romans overrun all of Syria except Damascus and land at al-A'maq, and the Muslims gather against them. They fight for days, until a third of the Muslims are killed, a third flee, and a third remain. Each martyr among the slain is like ten martyrs of Badr, and the remaining third win.",
     },
     when: { ar: "الملحمة الكبرى", en: "The great battle" },
@@ -444,7 +444,7 @@ module.exports = [
   { id: "dajjal", act: "future", figures: ["dajjal"], chapters: [48, 49],
     title: { ar: "خروج الدجال من المشرق", en: "The Dajjal comes out of the East" },
     narr: {
-      ar: "يخرج الدجال من المشرق، وفي رواية من جزيرة لأصبهان في البحر، وعامة من يتبعه يهود أصبهان. يدّعي الربوبية، ومعه ما يشبه الجنة والنار، ويقتل رجلًا ثم يحييه. يطوف الأرض كلها إلا مكة والمدينة.",
+      ar: "يخرج الدجال من المشرق، وفي رواية من جزيرة لأصبهان في البحر، وعامة من يتبعه يهود أصبهان. يدّعي الربوبية، ومعه ما يشبه الجنة والنار، ويُميت رجلًا ثم يحييه. يطوف الأرض كلها إلا مكة والمدينة.",
       en: "The Dajjal comes out of the East; one report says from an island of Isfahan in the sea, and most of his followers are the Jews of Isfahan. He claims to be god, carries with him what looks like a paradise and a fire, and kills a man and brings him back to life. He travels the whole earth except Mecca and Medina.",
     },
     when: { ar: "زمن الدجال", en: "The Dajjal era" },
@@ -497,7 +497,7 @@ module.exports = [
   { id: "ludd", act: "future", figures: ["isa", "dajjal"], chapters: [52, 50],
     title: { ar: "باب لد", en: "The gate of Ludd" },
     narr: {
-      ar: "يهرب الدجال، فيدركه عيسى عند باب لد الشرقي فيقتله، فيذوب كما يذوب الملح في الماء. ولا يبقى شيء يختبئ وراءه أحد من أتباعه، حجر أو شجر، إلا نادى: يا مؤمن، هذا كافر فاقتله.",
+      ar: "يهرب الدجال، فيدركه عيسى عند باب لد الشرقي فيُهلكه، فيذوب كما يذوب الملح في الماء. ولا يبقى شيء يختبئ وراءه أحد من أتباعه، حجر أو شجر، إلا نادى المؤمن ودلّه عليه.",
       en: "The Dajjal flees. Jesus overtakes him at the eastern gate of Ludd and kills him, and he melts away. Nothing behind which one of his followers hides, stone or tree, but calls out: O believer, here is an unbeliever, kill him.",
     },
     when: { ar: "نهاية فتنة الدجال", en: "End of the Dajjal's trial" },
