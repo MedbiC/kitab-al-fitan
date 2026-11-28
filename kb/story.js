@@ -57,7 +57,7 @@ module.exports = [
     anim: [
       { t: "building", sprite: "door", at: "medina", label: { ar: "الباب: بينكم وبين الفتن", en: "The door between you and the trials" } },
       { t: "area", region: "hijaz", side: "neutral", delay: 3, label: { ar: "تبدأ الفتنة من المدينة", en: "Strife begins in Medina" } },
-      { t: "battle", at: "siffin", delay: 5, label: { ar: "صفين ٣٧ هـ", en: "Siffin, 37 AH" } },
+      { t: "battle", at: "siffin", symbolic: true, delay: 5, label: { ar: "صفين ٣٧ هـ", en: "Siffin, 37 AH" } },
     ] },
 
   { id: "umayyads", act: "past", figures: ["umayyads"], chapters: [4, 5, 6],
@@ -88,7 +88,7 @@ module.exports = [
     anim: [
       { t: "area", region: "umayyad", side: "umayyads", fadeOut: 6 },
       { t: "march", unit: "horseman", side: "abbasids", path: ["merv", "rayy", "kufa"], n: 5, label: { ar: "الرايات السود", en: "The black banners" } },
-      { t: "battle", at: "jazira", delay: 6, label: { ar: "هزيمة مروان آخر الأمويين", en: "Defeat of Marwan, the last Umayyad" } },
+      { t: "battle", at: "jazira", win: "abbasids", vs: "umayyads", delay: 6, label: { ar: "هزيمة مروان آخر الأمويين", en: "Defeat of Marwan, the last Umayyad" } },
       { t: "area", region: "abbasid", side: "abbasids", delay: 7, label: { ar: "الدولة العباسية", en: "The Abbasid state" } },
     ] },
 
@@ -205,7 +205,7 @@ module.exports = [
     anim: [
       { t: "march", unit: "horseman", side: "abqa", path: ["egypt", "palestine", "damascus"], n: 4, label: { ar: "الأبقع من مصر", en: "al-Abqa' from Egypt" } },
       { t: "march", unit: "horseman", side: "ashab", path: ["jazira", "homs", "damascus"], n: 4, label: { ar: "الأصهب", en: "al-Asshab" } },
-      { t: "battle", at: "damascus", delay: 5, label: { ar: "السفياني يظهر عليهما", en: "The Sufyani defeats them" } },
+      { t: "battle", at: "damascus", win: "sufyani", delay: 5, label: { ar: "السفياني يظهر عليهما", en: "The Sufyani defeats them" } },
       { t: "area", region: "sham", side: "sufyani", delay: 7 },
     ] },
 
@@ -223,7 +223,7 @@ module.exports = [
       { t: "march", unit: "horseman", side: "turks", path: ["jazira", "qarqisiya"], n: 4 },
       { t: "march", unit: "footman", side: "rum", path: ["rum", "raqqa", "qarqisiya"], n: 4 },
       { t: "march", unit: "horseman", side: "sufyani", path: ["damascus", "qarqisiya"], n: 6, delay: 2, label: { ar: "جيش السفياني", en: "The Sufyani's army" } },
-      { t: "battle", at: "qarqisiya", delay: 6, label: { ar: "قرقيسيا: «تشبع سباع الأرض»", en: "Qarqisiya: 'the beasts are sated'" } },
+      { t: "battle", at: "qarqisiya", win: "sufyani", delay: 6, label: { ar: "قرقيسيا: «تشبع سباع الأرض»", en: "Qarqisiya: 'the beasts are sated'" } },
       { t: "building", sprite: "treasure", at: "euphrates", delay: 8, label: { ar: "كنز الفرات", en: "The Euphrates treasure" } },
     ] },
 
@@ -258,7 +258,7 @@ module.exports = [
     anim: [
       { t: "march", unit: "horseman", side: "hashimi", path: ["khurasan", "rayy", "istakhr"], n: 6, label: { ar: "الرايات السود · شعيب بن صالح", en: "Black banners · Shu'ayb ibn Salih" } },
       { t: "march", unit: "horseman", side: "sufyani", path: ["kufa", "ahwaz", "istakhr"], n: 4, delay: 1 },
-      { t: "battle", at: "istakhr", delay: 6, label: { ar: "ملحمة باب اصطخر", en: "Battle at the gate of Istakhr" } },
+      { t: "battle", at: "istakhr", win: "hashimi", delay: 6, label: { ar: "ملحمة باب اصطخر", en: "Battle at the gate of Istakhr" } },
       { t: "march", unit: "horseman", side: "hashimi", path: ["istakhr", "kufa"], n: 5, delay: 8, label: { ar: "إلى الكوفة ثم إلى المهدي", en: "On to Kufa, then to the Mahdi" } },
     ] },
 
@@ -305,6 +305,7 @@ module.exports = [
     quote: { from: "يسيرون إليه من الشام حتى يستخرجوه من بطن مكة", to: "فيبايعونه كرها", en: "They march to him from Syria until they bring him out of the heart of Mecca, from a house by al-Safa, and pledge allegiance to him against his will." },
     art: "The Kaaba at night surrounded by a crowd of pilgrims in white, a ring of 313 men in a circle, a figure shown only as a beam of soft green light with no face, calligraphy in the sky",
     anim: [
+      { t: "sfx", name: "boom", delay: 0.8 },
       { t: "march", unit: "horseman", side: "mahdi", path: ["damascus", "tabuk", "medina", "mecca"], n: 5, label: { ar: "٣١٣ من الشام", en: "313 men from Syria" } },
       { t: "building", sprite: "kaaba", at: "mecca", label: { ar: "الكعبة", en: "The Ka'ba" } },
       { t: "glow", at: "mecca", side: "mahdi", delay: 5, label: { ar: "المهدي: البيعة كرهًا", en: "The Mahdi: an unwilling pledge" } },
@@ -313,8 +314,8 @@ module.exports = [
   { id: "mahdi-march", act: "future", figures: ["mahdi", "sufyani", "kalb"], chapters: [34],
     title: { ar: "إلى بيت المقدس، ونهاية السفياني", en: "To Jerusalem, and the end of the Sufyani" },
     narr: {
-      ar: "يسير المهدي من مكة إلى بيت المقدس في اثني عشر ألفًا، وتُنقل إليه الخزائن. ويُؤتى بالسفياني أسيرًا فتكون نهايته، وفي الروايات أن ذلك على بلاطة إيلياء، أو على باب جيرون بدمشق. ثم يغزو المهدي كلبًا، فالخائب من خاب يوم نهب كلب.",
-      en: "The Mahdi marches from Mecca to Jerusalem with twelve thousand men, and the treasuries are brought to him. The Sufyani is brought captive and killed; the reports say on the paving stones of Iliya' (Jerusalem), or at the gate of Jayrun in Damascus. Then the Mahdi raids Kalb: 'the loser is whoever loses on the day of the plunder of Kalb'.",
+      ar: "تنزل الرايات السود الكوفة، فتبعث ببيعتها إلى المهدي. ويسير المهدي من مكة إلى بيت المقدس في اثني عشر ألفًا، وتُنقل إليه الخزائن. ويُؤتى بالسفياني أسيرًا فتكون نهايته، وفي الروايات أن ذلك على بلاطة إيلياء، أو على باب جيرون بدمشق. ثم يغزو المهدي كلبًا، فالخائب من خاب يوم نهب كلب.",
+      en: "The black banners come down to Kufa and send their pledge of allegiance to the Mahdi. The Mahdi marches from Mecca to Jerusalem with twelve thousand men, and the treasuries are brought to him. The Sufyani is brought captive and killed; the reports say on the paving stones of Iliya' (Jerusalem), or at the gate of Jayrun in Damascus. Then the Mahdi raids Kalb: 'the loser is whoever loses on the day of the plunder of Kalb'.",
     },
     when: { ar: "بعد البيعة", en: "After the pledge" },
     today: { ar: "القدس · دمشق", en: "Jerusalem · Damascus" },
@@ -323,9 +324,10 @@ module.exports = [
     anim: [
       { t: "area", region: "sham", side: "sufyani", fadeOut: 6 },
       { t: "march", unit: "horseman", side: "mahdi", path: ["mecca", "medina", "tabuk", "jerusalem"], n: 7, label: { ar: "جيش المهدي", en: "The Mahdi's army" } },
+      { t: "march", unit: "horseman", side: "hashimi", path: ["kufa", "anbar", "jerusalem"], n: 4, delay: 2, label: { ar: "الرايات السود تبايع", en: "The black banners pledge" } },
       { t: "building", sprite: "dome", at: "jerusalem", label: { ar: "بيت المقدس", en: "Jerusalem" } },
       { t: "trees", sprite: "olive", at: "jerusalem", n: 4 },
-      { t: "battle", at: "damascus", delay: 6, label: { ar: "نهاية السفياني", en: "End of the Sufyani" } },
+      { t: "battle", at: "damascus", win: "mahdi", vs: "sufyani", delay: 6, label: { ar: "نهاية السفياني", en: "End of the Sufyani" } },
       { t: "area", region: "sham", side: "mahdi", delay: 7 },
     ] },
 
@@ -347,18 +349,33 @@ module.exports = [
     ] },
 
   { id: "qahtani", act: "future", figures: ["qahtani", "mahdi"], chapters: [40, 42],
-    title: { ar: "بعد المهدي: القحطاني", en: "After the Mahdi: the Qahtani" },
+    variant: true,
+    title: { ar: "رواية أخرى في الترتيب: القحطاني", en: "Another ordering in the book: the Qahtani" },
     narr: {
-      ar: "بعد المهدي يلي رجال من أهل بيته، ثم يأتي القحطاني من اليمن، يسير بسيرة أخيه المهدي، وعلى يديه تُفتح مدينة الروم. وفي ولايته تقتتل قضاعة واليمن في حمص قتالًا شديدًا.",
-      en: "After the Mahdi, men of his family rule, and then the Qahtani comes from Yemen. He follows the way of 'his brother the Mahdi', and the city of the Romans is conquered at his hands. In his time Quda'a and the Yemenis fight fiercely in Homs.",
+      ar: "وللكتاب في ما بعد المهدي روايات مختلفة. ففي بعضها يلي بعده رجل من قحطان، يسير بسيرة أخيه المهدي، ويملك عشرين سنة، ثم يخرج رجل من أهل البيت يفتح مدينة قيصر، وفي زمانه يخرج الدجال وينزل عيسى. أما الروايات التي نتبعها في هذه الحكاية، فالمهدي نفسه تُفتح على يديه القسطنطينية، ويدرك نزول عيسى ابن مريم.",
+      en: "The book's reports differ about what follows the Mahdi. In some, a man of Qahtan rules after him, following the way of 'his brother the Mahdi', for twenty years; then a man of the Prophet's family conquers the city of Caesar, and in his time the Dajjal appears and Jesus descends. In the reports this story follows, Constantinople is conquered at the Mahdi's own hands, and he lives to see Jesus son of Mary descend.",
     },
-    when: { ar: "بعد المهدي", en: "After the Mahdi" },
-    today: { ar: "اليمن · حمص، سوريا", en: "Yemen · Homs, Syria" },
-    quote: { from: "القحطاني يسير بسيرة أخيه المهدي", to: "تفتح مدينة الروم", en: "The Qahtani follows the way of his brother the Mahdi, and at his hands the city of the Romans is conquered." },
+    when: { ar: "ترتيب بديل في بعض الروايات", en: "An alternative order in some reports" },
+    today: { ar: "اليمن", en: "Yemen" },
+    quote: { from: "بعد المهدي رجل من قحطان", to: "حياته عشرون سنة", en: "After the Mahdi, a man of Qahtan with pierced ears, following the way of the Mahdi; his life is twenty years." },
     art: "A caravan army with golden banners leaving the mountain towns of Yemen heading north, terraced fields, illustrated history book",
     anim: [
-      { t: "march", unit: "camel", side: "qahtani", path: ["yemen", "hijaz", "homs"], n: 5, label: { ar: "القحطاني من اليمن", en: "The Qahtani from Yemen" } },
-      { t: "battle", at: "homs", delay: 6, label: { ar: "قضاعة واليمن في حمص", en: "Quda'a against Yemen in Homs" } },
+      { t: "march", unit: "camel", side: "qahtani", path: ["yemen", "hijaz", "jerusalem"], n: 5, label: { ar: "رجل من قحطان (رواية أخرى)", en: "A man of Qahtan (another report)" } },
+    ] },
+
+  { id: "hind", act: "future", figures: ["mahdi"], chapters: [41],
+    title: { ar: "غزوة الهند", en: "The campaign to India" },
+    narr: {
+      ar: "ويبعث ملك في بيت المقدس جيشًا إلى الهند، فيفتحها الله عليهم، ويأخذون كنوزها فيجعلها حليةً لبيت المقدس، ويأتون بملوك الهند مغلولين في السلاسل. ويبقى ذلك الجيش في الهند حتى خروج الدجال.",
+      en: "A king in Jerusalem sends an army to India. God grants them victory; they take its treasures, which he makes into adornments for Jerusalem, and they bring its kings in chains. That army stays in India until the Dajjal comes out.",
+    },
+    when: { ar: "قبل خروج الدجال", en: "Before the Dajjal appears" },
+    today: { ar: "شبه القارة الهندية", en: "The Indian subcontinent" },
+    quote: { from: "يبعث ملك في بيت المقدس جيشا إلى الهند", to: "إلى خروج الدجال", en: "A king in Jerusalem sends an army to India; it conquers it, takes its treasures for Jerusalem, brings its kings in chains, and stays in India until the Dajjal comes out." },
+    art: "An army with elephants and horsemen returning across the Persian plateau leading chained kings, Indian palaces fading behind, illustrated manuscript style",
+    anim: [
+      { t: "march", unit: "horseman", side: "mahdi", path: ["jerusalem", "iraq", "sistan", "sind", "hind"], n: 5, label: { ar: "جيش إلى الهند", en: "An army to India" } },
+      { t: "building", sprite: "treasure", at: "hind", delay: 8, label: { ar: "كنوز الهند", en: "The treasures of India" } },
     ] },
 
   { id: "truce", act: "future", figures: ["rum", "mahdi"], chapters: [43, 44],
@@ -390,10 +407,26 @@ module.exports = [
     anim: [
       { t: "march", unit: "roman", side: "rum", path: ["antioch", "amaq"], n: 8, label: { ar: "الروم بالأعماق", en: "The Romans at al-A'maq" } },
       { t: "march", unit: "horseman", side: "mahdi", path: ["damascus", "homs", "amaq"], n: 8, label: { ar: "المسلمون: دمشق لا تسقط", en: "The Muslims: Damascus holds" } },
-      { t: "battle", at: "amaq", delay: 6, big: true, label: { ar: "ثلث يُقتل، ثلث يفرّ، ثلث يبقى", en: "A third killed, a third flee, a third remain" } },
+      { t: "battle", at: "amaq", win: "mahdi", delay: 6, big: true, label: { ar: "ثلث يُقتل، ثلث يفرّ، ثلث يبقى", en: "A third killed, a third flee, a third remain" } },
     ] },
 
-  { id: "constantinople", act: "future", figures: ["rum", "dajjal"], chapters: [43, 44],
+  { id: "famine", act: "future", figures: ["dajjal"], chapters: [46, 47],
+    title: { ar: "ثلاث سنين قبل الدجال", en: "Three years before the Dajjal" },
+    narr: {
+      ar: "ومع اقتراب خروج الدجال تأتي ثلاث سنين شداد: في الأولى تمسك السماء ثلث قطرها والأرض ثلث نباتها، وفي الثانية ثلثيه، وفي الثالثة تمسك السماء قطرها كله، فلا تنبت الأرض شيئًا، وتهلك الماشية ويعمّ الجوع.",
+      en: "As the Dajjal draws near, three hard years come. In the first the sky withholds a third of its rain and the earth a third of its plants; in the second, two thirds; in the third the sky withholds all its rain, nothing grows, the livestock die, and hunger spreads.",
+    },
+    when: { ar: "ثلاث سنين قبل الدجال", en: "Three years before the Dajjal" },
+    today: { ar: "في كل الأرض", en: "Across the world" },
+    quote: { from: "ان بين يديه ثلاث سنين", to: "والأرض ثلث نباتها", en: "Before him are three years: a year in which the sky withholds a third of its rain and the earth a third of its plants." },
+    art: "Cracked dry earth, withered trees, dead livestock, a dried riverbed under a pale hazy sun, a lone village",
+    anim: [
+      { t: "drought" },
+      { t: "trees", sprite: "deadtree", at: "sham", n: 6 },
+      { t: "trees", sprite: "deadtree", at: "iraq", n: 5 },
+    ] },
+
+  { id: "constantinople", act: "future", figures: ["rum", "mahdi", "dajjal"], chapters: [43, 44],
     title: { ar: "فتح القسطنطينية بالتكبير", en: "Constantinople falls to 'God is greatest'" },
     narr: {
       ar: "يسير المسلمون إلى القسطنطينية، فيبيتون ليلة الجمعة يحمدون الله ويكبّرون ويهلّلون حتى الصباح. فإذا طلع الفجر كبّروا تكبيرة واحدة، فيسقط ما بين البرجين، فتُفتح المدينة. وبينما يقتسمون الغنائم يأتيهم خبر أن الدجال قد خرج، فيرجعون.",
@@ -406,39 +439,8 @@ module.exports = [
     anim: [
       { t: "march", unit: "horseman", side: "mahdi", path: ["amaq", "amorium", "constantinople"], n: 7, label: { ar: "إلى القسطنطينية", en: "To Constantinople" } },
       { t: "building", sprite: "walls", at: "constantinople", label: { ar: "أسوار القسطنطينية", en: "The walls of Constantinople" } },
-      { t: "battle", at: "constantinople", delay: 6, label: { ar: "«فيسقط ما بين البرجين»", en: "'The wall between the towers falls'" } },
+      { t: "battle", at: "constantinople", win: "mahdi", vs: "rum", delay: 6, label: { ar: "«فيسقط ما بين البرجين»", en: "'The wall between the towers falls'" } },
       { t: "march", unit: "horseman", side: "mahdi", path: ["constantinople", "antioch", "jerusalem"], n: 4, delay: 9, label: { ar: "خبر الدجال: يرجعون", en: "News of the Dajjal: they return" } },
-    ] },
-
-  { id: "hind", act: "future", figures: [], chapters: [41],
-    title: { ar: "غزوة الهند", en: "The campaign to India" },
-    narr: {
-      ar: "يبعث ملك في بيت المقدس جيشًا إلى الهند، فيفتحها الله عليهم حتى يأتوا بملوك الهند مغلولين في السلاسل. فإذا رجعوا إلى الشام وجدوا عيسى ابن مريم قد نزل.",
-      en: "A king in Jerusalem sends an army to India. God grants them victory until they bring back the kings of India in chains. When they return to Syria, they find that Jesus son of Mary has descended.",
-    },
-    when: { ar: "قرب نزول عيسى", en: "Near the descent of Jesus" },
-    today: { ar: "شبه القارة الهندية", en: "The Indian subcontinent" },
-    quote: { from: "يغزوا قوم من أمتي الهند", to: "مغلولين في السلاسل", en: "A people of my community will raid India, and God will grant them victory until they bring its kings in chains." },
-    art: "An army with elephants and horsemen returning across the Persian plateau leading chained kings, Indian palaces fading behind, illustrated manuscript style",
-    anim: [
-      { t: "march", unit: "horseman", side: "mahdi", path: ["jerusalem", "iraq", "sistan", "sind", "hind"], n: 5, label: { ar: "جيش إلى الهند", en: "An army to India" } },
-      { t: "march", unit: "horseman", side: "mahdi", path: ["hind", "sistan", "iraq", "damascus"], n: 4, delay: 8, label: { ar: "يرجعون فيجدون عيسى", en: "They return and find Jesus" } },
-    ] },
-
-  { id: "famine", act: "future", figures: ["dajjal"], chapters: [46, 47],
-    title: { ar: "ثلاث سنين قبل الدجال", en: "Three years before the Dajjal" },
-    narr: {
-      ar: "بين يدي الدجال ثلاث سنين: في الأولى تمسك السماء ثلث قطرها والأرض ثلث نباتها، وفي الثانية ثلثيه، وفي الثالثة تمسك السماء قطرها كله، فلا تنبت الأرض شيئًا، وتهلك الماشية ويعمّ الجوع.",
-      en: "Before the Dajjal come three years. In the first the sky withholds a third of its rain and the earth a third of its plants; in the second, two thirds; in the third the sky withholds all its rain, nothing grows, the livestock die, and hunger spreads.",
-    },
-    when: { ar: "ثلاث سنين قبل الدجال", en: "Three years before the Dajjal" },
-    today: { ar: "في كل الأرض", en: "Across the world" },
-    quote: { from: "ان بين يديه ثلاث سنين", to: "والأرض ثلث نباتها", en: "Before him are three years: a year in which the sky withholds a third of its rain and the earth a third of its plants." },
-    art: "Cracked dry earth, withered trees, dead livestock, a dried riverbed under a pale hazy sun, a lone village",
-    anim: [
-      { t: "drought" },
-      { t: "trees", sprite: "deadtree", at: "sham", n: 6 },
-      { t: "trees", sprite: "deadtree", at: "iraq", n: 5 },
     ] },
 
   { id: "dajjal", act: "future", figures: ["dajjal"], chapters: [48, 49],
@@ -480,8 +482,8 @@ module.exports = [
   { id: "isa-descent", act: "future", figures: ["isa", "dajjal", "mahdi"], chapters: [52],
     title: { ar: "النزول عند المنارة البيضاء", en: "The descent at the white minaret" },
     narr: {
-      ar: "ينزل عيسى ابن مريم عند المنارة البيضاء عند باب دمشق الشرقي، واضعًا يديه على مناكب ملكين. لا يجد ريح نفَسه كافر إلا مات، ونفَسه يبلغ مدّ بصره. ثم يسير إلى المسلمين في بيت المقدس ويصلي وراء أميرهم.",
-      en: "Jesus son of Mary descends at the white minaret by the eastern gate of Damascus, his hands on the shoulders of two angels. No unbeliever who catches his breath survives, and his breath reaches as far as he can see. Then he goes to the Muslims in Jerusalem and prays behind their leader.",
+      ar: "ويحاصر الدجال المؤمنين في بيت المقدس حتى يشتد بهم الجوع. فينزل عيسى ابن مريم عند المنارة البيضاء شرقيّ دمشق، واضعًا يديه على مناكب ملكين، لا يجد ريح نفَسه كافر إلا مات. ثم يأتي المسلمين في بيت المقدس عند صلاة الفجر، فيتأخر إمامهم المهدي ليتقدّم عيسى، فيقول له عيسى: تقدّم، فلك أقيمت الصلاة. فيصلي بهم المهدي، ثم يكون عيسى إمامًا بعده.",
+      en: "The Dajjal besieges the believers in Jerusalem until hunger grips them. Then Jesus son of Mary descends at the white minaret east of Damascus, his hands on the shoulders of two angels; no unbeliever who catches his breath survives. He comes to the Muslims in Jerusalem at the dawn prayer. Their imam, the Mahdi, steps back so that Jesus may lead, but Jesus tells him: go forward, the prayer was called for you. The Mahdi leads them, and after that Jesus is the imam.",
     },
     when: { ar: "في ذروة فتنة الدجال", en: "At the height of the Dajjal's trial" },
     today: { ar: "الباب الشرقي، دمشق القديمة", en: "Bab Sharqi, Old Damascus" },
@@ -489,6 +491,7 @@ module.exports = [
     art: "A white minaret by the eastern gate of old Damascus at dawn, a column of radiant white light descending from the sky onto it, no human figure visible, doves, awe",
     anim: [
       { t: "area", region: "dark", side: "dajjal", fadeOut: 3 },
+      { t: "shield", at: "jerusalem", side: "mahdi", label: { ar: "المؤمنون محاصرون في بيت المقدس", en: "The believers besieged in Jerusalem" } },
       { t: "building", sprite: "minaret", at: "damascus", label: { ar: "المنارة البيضاء", en: "The white minaret" } },
       { t: "glow", at: "damascus", side: "isa", delay: 2, big: true, label: { ar: "نزول عيسى ابن مريم", en: "Jesus descends" } },
       { t: "march", unit: "light", side: "isa", path: ["damascus", "jerusalem"], n: 1, delay: 6, label: { ar: "إلى بيت المقدس", en: "To Jerusalem" } },
@@ -497,8 +500,8 @@ module.exports = [
   { id: "ludd", act: "future", figures: ["isa", "dajjal"], chapters: [52, 50],
     title: { ar: "باب لد", en: "The gate of Ludd" },
     narr: {
-      ar: "يهرب الدجال، فيدركه عيسى عند باب لد الشرقي فيُهلكه، فيذوب كما يذوب الملح في الماء. ولا يبقى شيء يختبئ وراءه أحد من أتباعه، حجر أو شجر، إلا نادى المؤمن ودلّه عليه.",
-      en: "The Dajjal flees. Jesus overtakes him at the eastern gate of Ludd and kills him, and he melts away. Nothing behind which one of his followers hides, stone or tree, but calls out: O believer, here is an unbeliever, kill him.",
+      ar: "يهرب الدجال، فيدركه عيسى عند باب لد الشرقي فيُهلكه، فيذوب كما يذوب الملح في الماء. ولا يبقى شيء يختبئ وراءه أحد من أتباعه، حجر أو شجر، إلا نادى المؤمن ودلّه عليه. ويرجع الجيش الذي كان في الهند، فيجد عيسى ابن مريم بالشام.",
+      en: "The Dajjal flees. Jesus overtakes him at the eastern gate of Ludd, and he melts away like salt in water. Nothing behind which one of his followers hides, stone or tree, but calls out to the believer and points him out. And the army that was in India returns and finds Jesus son of Mary in Syria.",
     },
     when: { ar: "نهاية فتنة الدجال", en: "End of the Dajjal's trial" },
     today: { ar: "لد: اللد، قرب يافا", en: "Ludd: Lod, near Jaffa" },
@@ -507,7 +510,9 @@ module.exports = [
     anim: [
       { t: "march", unit: "crowd", side: "dajjal", path: ["afiq", "jordan", "ludd"], n: 4, label: { ar: "الدجال يهرب", en: "The Dajjal flees" } },
       { t: "march", unit: "light", side: "isa", path: ["jerusalem", "ludd"], n: 1, delay: 3, label: { ar: "عيسى يدركه", en: "Jesus overtakes him" } },
-      { t: "battle", at: "ludd", delay: 7, label: { ar: "باب لد", en: "The gate of Ludd" } },
+      { t: "dissolve", at: "ludd", side: "dajjal", delay: 7, label: { ar: "باب لد", en: "The gate of Ludd" } },
+      { t: "glow", at: "ludd", side: "isa", delay: 6.5, big: true },
+      { t: "march", unit: "horseman", side: "mahdi", path: ["hind", "sistan", "iraq", "damascus"], n: 4, delay: 10, label: { ar: "جيش الهند يعود فيجد عيسى", en: "The India army returns and finds Jesus" } },
     ] },
 
   { id: "yajuj", act: "future", figures: ["yajuj", "isa"], chapters: [54],
@@ -543,19 +548,19 @@ module.exports = [
       { t: "trees", sprite: "palm", at: "hijaz", n: 5 },
     ] },
 
-  { id: "fire", act: "future", figures: [], chapters: [56],
-    title: { ar: "النار من عدن", en: "The fire from Aden" },
+  { id: "smoke", act: "future", figures: [], chapters: [57],
+    title: { ar: "الدخان", en: "The Smoke" },
     narr: {
-      ar: "تخرج نار من عدن، من قعرها، تسوق الناس والدواب والوحوش والسباع. إذا قامت قاموا، وإذا تحركت ساروا، حتى تبلغ بُصرى والشام، فيُحشر الناس هناك.",
-      en: "A fire comes out of Aden, from its depths, driving people, animals, wild beasts and predators before it. When it stops they stop; when it moves they move, until it reaches Busra and Syria, where people are gathered.",
+      ar: "ثم يأتي الدخان، يملأ ما بين السماء والأرض، حتى لا يصلي الناس، ولا يدرون مشرقًا من مغرب. يصيب الكافرَ منه بلاء شديد، ويكون على المؤمن مثل الزكام.",
+      en: "Then comes the Smoke. It fills everything between the sky and the earth, until people cannot pray and cannot tell east from west. It afflicts the unbeliever severely, while on the believer it is like a head cold.",
     },
-    when: { ar: "قبل الساعة", en: "Before the Hour" },
-    today: { ar: "عدن، اليمن ← بصرى، جنوب سوريا", en: "Aden, Yemen → Bosra, southern Syria" },
-    quote: { from: "نار تخرج من عدن تسوق الناس", to: "وإذا تحركت سار", en: "A fire will come out of Aden driving the people and the animals... when it stops they stop, and when it moves they move." },
-    art: "A wall of fire sweeping north across the Arabian desert, crowds of people and animals moving ahead of it, night sky glowing orange",
+    when: { ar: "بعد عيسى ويأجوج ومأجوج", en: "After Jesus and Gog and Magog" },
+    today: { ar: "في كل الأرض", en: "Across the world" },
+    quote: { from: "الدخان يملأ ما بين السماء والأرض", to: "مثل الزكمة", en: "The Smoke fills what is between the sky and the earth, until people do not pray and cannot tell east from west... on the believer it is like a cold." },
+    art: "A thick grey smoke rolling over a vast landscape of cities and mountains, filling the sky to the horizon, tiny figures shielding their faces, eerie muted light",
     anim: [
-      { t: "firefront", path: ["aden", "yemen", "hijaz", "busra"], label: { ar: "النار تسوق الناس", en: "The fire drives the people" } },
-      { t: "march", unit: "crowd", side: "neutral", path: ["yemen", "hijaz", "busra", "sham"], n: 8, label: { ar: "الناس يُحشرون إلى الشام", en: "People driven to Syria" } },
+      { t: "area", region: "caliphate", side: "neutral", label: { ar: "دخان يملأ ما بين السماء والأرض", en: "Smoke fills sky and earth" } },
+      { t: "drought" },
     ] },
 
   { id: "sunwest", act: "future", figures: [], chapters: [57, 58, 59],
@@ -587,6 +592,21 @@ module.exports = [
       { t: "beast", path: ["yemen", "mecca"], label: { ar: "خرجات الدابة الثلاث", en: "The Beast's three emergences" } },
     ] },
 
+  { id: "wind", act: "future", figures: ["isa"], chapters: [53, 57],
+    title: { ar: "الريح الطيبة", en: "The gentle wind" },
+    narr: {
+      ar: "ثم يبعث الله ريحًا طيبة، فتقبض روح عيسى ابن مريم وأرواح المؤمنين، فلا يبقى على الأرض إلا شرار الناس.",
+      en: "Then God sends a gentle wind that takes the soul of Jesus son of Mary and the souls of the believers, until only the worst of people are left on earth.",
+    },
+    when: { ar: "بعد زمن عيسى", en: "After the time of Jesus" },
+    today: { ar: "في كل الأرض", en: "Across the world" },
+    quote: { from: "تجيء ريح طيبة", to: "روح عيسى والمؤمنين", en: "A gentle wind comes and takes the soul of Jesus and of the believers." },
+    art: "A soft luminous wind sweeping across a quiet landscape at dawn, glowing particles of light rising from the land into the sky, reverent, no faces, no figures",
+    anim: [
+      { t: "area", region: "caliphate", side: "isa", fadeOut: 6 },
+      { t: "glow", at: "jerusalem", side: "isa", big: true, label: { ar: "ريح طيبة تقبض أرواح المؤمنين", en: "A gentle wind takes the believers" } },
+    ] },
+
   { id: "habasha", act: "future", figures: ["habasha"], chapters: [61],
     title: { ar: "ذو السويقتين", en: "Dhu al-Suwayqatayn" },
     narr: {
@@ -601,7 +621,22 @@ module.exports = [
       { t: "march", unit: "ship", side: "habasha", path: ["habasha", "sea-red", "jeddah"], n: 4, label: { ar: "من الحبشة", en: "From Abyssinia" } },
       { t: "march", unit: "footman", side: "habasha", path: ["jeddah", "mecca"], n: 4, delay: 5 },
       { t: "building", sprite: "kaaba", at: "mecca" },
-      { t: "battle", at: "mecca", delay: 8, label: { ar: "تخريب الكعبة", en: "The Ka'ba destroyed" } },
+      { t: "battle", at: "mecca", symbolic: true, delay: 8, label: { ar: "تخريب الكعبة", en: "The Ka'ba destroyed" } },
+    ] },
+
+  { id: "fire", act: "future", figures: [], chapters: [56],
+    title: { ar: "النار من عدن", en: "The fire from Aden" },
+    narr: {
+      ar: "تخرج نار من عدن، من قعرها، تسوق الناس والدواب والوحوش والسباع. إذا قامت قاموا، وإذا تحركت ساروا، حتى تبلغ بُصرى والشام، فيُحشر الناس هناك.",
+      en: "A fire comes out of Aden, from its depths, driving people, animals, wild beasts and predators before it. When it stops they stop; when it moves they move, until it reaches Busra and Syria, where people are gathered.",
+    },
+    when: { ar: "قبل الساعة", en: "Before the Hour" },
+    today: { ar: "عدن، اليمن ← بصرى، جنوب سوريا", en: "Aden, Yemen → Bosra, southern Syria" },
+    quote: { from: "نار تخرج من عدن تسوق الناس", to: "وإذا تحركت سار", en: "A fire will come out of Aden driving the people and the animals... when it stops they stop, and when it moves they move." },
+    art: "A wall of fire sweeping north across the Arabian desert, crowds of people and animals moving ahead of it, night sky glowing orange",
+    anim: [
+      { t: "firefront", path: ["aden", "yemen", "hijaz", "busra"], label: { ar: "النار تسوق الناس", en: "The fire drives the people" } },
+      { t: "march", unit: "crowd", side: "neutral", path: ["yemen", "hijaz", "busra", "sham"], n: 8, label: { ar: "الناس يُحشرون إلى الشام", en: "People driven to Syria" } },
     ] },
 
   { id: "trumpet", act: "future", figures: [], chapters: [57],

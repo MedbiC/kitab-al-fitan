@@ -28,6 +28,7 @@ window.ASSETS = {
   "qarqisiya": "assets/art/qarqisiya.jpg",
   "sermon": "assets/art/sermon.jpg",
   "sham-fitna": "assets/art/sham-fitna.jpg",
+  "smoke": "assets/art/smoke.jpg",
   "sufyani-iraq": "assets/art/sufyani-iraq.jpg",
   "sufyani-rise": "assets/art/sufyani-rise.jpg",
   "sunwest": "assets/art/sunwest.jpg",
@@ -36,6 +37,7 @@ window.ASSETS = {
   "trumpet": "assets/art/trumpet.jpg",
   "umayyads": "assets/art/umayyads.jpg",
   "what-remains": "assets/art/what-remains.jpg",
+  "wind": "assets/art/wind.jpg",
   "yajuj": "assets/art/yajuj.jpg"
  },
  "sprites": {
@@ -87,6 +89,20 @@ window.ASSETS = {
   "umayyads": "assets/cast/umayyads.jpg",
   "yajuj": "assets/cast/yajuj.jpg"
  },
+ "sfx": {
+  "battle": "assets/sfx/battle.mp3",
+  "boom": "assets/sfx/boom.mp3",
+  "clang": "assets/sfx/clang.mp3",
+  "drone": "assets/sfx/drone.mp3",
+  "fire": "assets/sfx/fire.mp3",
+  "gallop": "assets/sfx/gallop.mp3",
+  "horn": "assets/sfx/horn.mp3",
+  "march": "assets/sfx/march.mp3",
+  "rumble": "assets/sfx/rumble.mp3",
+  "shimmer": "assets/sfx/shimmer.mp3",
+  "ships": "assets/sfx/ships.mp3",
+  "wind": "assets/sfx/wind.mp3"
+ },
  "voice": {
   "ar": {
    "abbasid-end": "assets/voice/ar/abbasid-end.mp3",
@@ -117,6 +133,7 @@ window.ASSETS = {
    "qarqisiya": "assets/voice/ar/qarqisiya.mp3",
    "sermon": "assets/voice/ar/sermon.mp3",
    "sham-fitna": "assets/voice/ar/sham-fitna.mp3",
+   "smoke": "assets/voice/ar/smoke.mp3",
    "sufyani-iraq": "assets/voice/ar/sufyani-iraq.mp3",
    "sufyani-rise": "assets/voice/ar/sufyani-rise.mp3",
    "sunwest": "assets/voice/ar/sunwest.mp3",
@@ -125,6 +142,7 @@ window.ASSETS = {
    "trumpet": "assets/voice/ar/trumpet.mp3",
    "umayyads": "assets/voice/ar/umayyads.mp3",
    "what-remains": "assets/voice/ar/what-remains.mp3",
+   "wind": "assets/voice/ar/wind.mp3",
    "yajuj": "assets/voice/ar/yajuj.mp3"
   },
   "en": {
@@ -156,6 +174,7 @@ window.ASSETS = {
    "qarqisiya": "assets/voice/en/qarqisiya.mp3",
    "sermon": "assets/voice/en/sermon.mp3",
    "sham-fitna": "assets/voice/en/sham-fitna.mp3",
+   "smoke": "assets/voice/en/smoke.mp3",
    "sufyani-iraq": "assets/voice/en/sufyani-iraq.mp3",
    "sufyani-rise": "assets/voice/en/sufyani-rise.mp3",
    "sunwest": "assets/voice/en/sunwest.mp3",
@@ -164,6 +183,7 @@ window.ASSETS = {
    "trumpet": "assets/voice/en/trumpet.mp3",
    "umayyads": "assets/voice/en/umayyads.mp3",
    "what-remains": "assets/voice/en/what-remains.mp3",
+   "wind": "assets/voice/en/wind.mp3",
    "yajuj": "assets/voice/en/yajuj.mp3"
   }
  }

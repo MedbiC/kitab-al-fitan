@@ -11,6 +11,6 @@ const scan = (dir) => {
   }
   return out;
 };
-const A = { art: scan("assets/art"), sprites: scan("assets/sprites"), cast: scan("assets/cast"), voice: { ar: scan("assets/voice/ar"), en: scan("assets/voice/en") } };
+const A = { art: scan("assets/art"), sprites: scan("assets/sprites"), cast: scan("assets/cast"), sfx: scan("assets/sfx"), voice: { ar: scan("assets/voice/ar"), en: scan("assets/voice/en") } };
 fs.writeFileSync(path.join(root, "data", "assets.js"), "window.ASSETS = " + JSON.stringify(A, null, 1) + ";\n");
 console.log(Object.entries(A).map(([k, v]) => k + ":" + (k === "voice" ? `ar ${Object.keys(v.ar).length}, en ${Object.keys(v.en).length}` : Object.keys(v).length)).join("  "));
