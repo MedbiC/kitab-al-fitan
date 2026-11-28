@@ -490,6 +490,7 @@
     document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
     document.body.className = document.body.className.replace(/lang-\w+/, "lang-" + state.lang);
     document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+    document.title = state.lang === "ar" ? "أطلس كتاب الفتن — حكاية مصوّرة" : "Atlas of Kitab al-Fitan — an illustrated story";
     $("#langBtn").textContent = t("lang");
     zoomCtl.setPosition(state.lang === "ar" ? "topleft" : "topright");
     renderIntro(); renderThreadChip();
