@@ -5,6 +5,21 @@
   const PL = new Map(KB.places.map((p) => [p.id, p]));
   const FIG = new Map(S.figures.map((f) => [f.id, f]));
   const SC = S.scenes;
+  const PH = new Map(KB.phases.map((p) => [p.id, p]));
+  const numAr = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const CHS = (S.chapters || []).map((c, i) => {
+    const h = KB.chapters[c.ch] || {}, ph = PH.get(h.phase) || {}, linked = c.scenes.map((id) => SC.find((x) => x.id === id)).filter(Boolean);
+    const pl = (c.places || []).map((id) => PL.get(id)).filter(Boolean);
+    return {
+      i, id: "ch-" + c.ch, ch: c.ch, chapter: true, act: linked[0] ? linked[0].act : "future", phase: ph,
+      title: { ar: h.ar, en: h.en }, narr: { ar: c.ar, en: c.en },
+      when: { ar: "الفصل " + numAr(c.ch + 1) + " من ٦٤ · " + (ph.ar || ""), en: "Chapter " + (c.ch + 1) + " of 64 · " + (ph.en || "") },
+      today: { ar: pl.map((p) => p.ar).join("، ") || "—", en: pl.map((p) => p.en).join(", ") || "—" },
+      figures: c.figures || [], quotes: c.quotes || [], linked: linked.map((x) => x.id), artId: linked[0] ? linked[0].id : ((SC.find((x) => x.act !== "present" && x.figures.some((f) => (c.figures || []).filter((g) => g !== "prophet").includes(f))) || SC.find((x) => x.figures.some((f) => (c.figures || []).includes(f))) || SC[1]).id),
+      anim: [{ t: "pins", places: c.places || [] }, ...(linked[0] ? linked[0].anim.map((a) => ({ ...a, delay: (a.delay || 0) + 1.5 })) : [])],
+    };
+  });
+  let DATA = SC; // the sequence being played: the consolidated story or the chapters
   const CH = KB.chapters;
   const $ = (s, el = document) => el.querySelector(s);
   const initial = (ar) => ar.replace(/^(بنو |قبيلة |ذو )/, "").replace(/^ال/, "").trim().slice(0, 1);
@@ -21,12 +36,12 @@
       chainPast: "من خطبة النبي ﷺ إلى سقوط بني أمية وبني العباس: أحداث وقعت فعلًا، ورواها الكتاب بعد وقوعها.",
       chainPresent: "سنة ١٤٤٨ هـ: مضت كل التواريخ التي حدّدها الكتاب، وبقي ما لا تاريخ له.",
       chainFuture: "السفياني، المهدي، الملاحم، الدجال، عيسى، يأجوج ومأجوج، ثم العلامات الكبرى، كما يرويها الكتاب.",
-      start: "ابدأ الحكاية ▶", byFigure: "اختر شخصية", sources: "تصفح المصادر",
+      start: "ابدأ الحكاية الموحّدة ▶", byChapter: "حكاية كل فصل", byFigure: "اختر شخصية", sources: "تصفح المصادر",
       introNote: "كل اقتباس منقول حرفيًّا من نص الكتاب برقم روايته. الصور والأصوات تمثيل فني. الأنبياء والمهدي لا تُرسم وجوههم. كثير من روايات الكتاب ضعيف عند المحدثين؛ نروي ما في الكتاب ولا نتنبأ.",
       castTitle: "شخصيات الحكاية", castHint: "اختر شخصية لترى حكايتها كاملة عبر كل فصول الكتاب، ومن ترتبط بهم، وأين يذكرها الكتاب.",
       mentioned: "مذكور في", narrs: "رواية", scenesW: "مشاهد", watch: "▶ شاهد حكايته", readAll: "اقرأ كل رواياته", web: "شبكة العلاقات",
       webHint: "سُمك الخط = عدد الروايات التي يُذكران فيها معًا", rels: "علاقاته في الكتاب", chapters: "أين يذكره الكتاب (عبر الفصول)", together: "رواية مشتركة",
-      variantL: "رواية بديلة في الكتاب", back: "‹ كل الشخصيات", hisScenes: "مشاهده في الحكاية", noVoice: "الصوت غير متاح في هذا المتصفح",
+      variantL: "رواية بديلة في الكتاب", navChapters: "الفصول", chTitle: "فصول الكتاب", chHint: "رتّب نعيم بن حماد كتابه في ٦٤ فصلًا. لكل فصل هنا حكايته المروية بالصوت، مع خريطته ورواياته، ومشاهده في الحكاية الموحّدة.", chapterW: "الفصل", related: "في الحكاية الموحّدة", fromCh: "من روايات الفصل", allCh: "‹ كل الفصول", chMode: "حكاية الفصول", wholeMode: "الحكاية الموحّدة", narrN: "رواية", back: "‹ كل الشخصيات", hisScenes: "مشاهده في الحكاية", noVoice: "الصوت غير متاح في هذا المتصفح",
     },
     en: {
       title: "Atlas of Kitab al-Fitan", subtitle: "An illustrated story of Nu'aym ibn Hammad's book (d. 228 AH)", navStory: "Story", navCast: "Figures", navSources: "Sources",
@@ -37,12 +52,12 @@
       chainPast: "From the Prophet's sermon to the fall of the Umayyads and the Abbasids: events that really happened, which the book recorded after the fact.",
       chainPresent: "1448 AH: every date the book named has passed. What remains has no date.",
       chainFuture: "The Sufyani, the Mahdi, the great wars, the Dajjal, Jesus, Gog and Magog, then the final signs, as the book tells them.",
-      start: "Start the story ▶", byFigure: "Choose a figure", sources: "Browse the sources",
+      start: "Start the whole story ▶", byChapter: "Story by chapter", byFigure: "Choose a figure", sources: "Browse the sources",
       introNote: "Every quotation is copied word for word from the book, with its narration number. Pictures and voices are artistic. Prophets and the Mahdi are never shown with faces. Hadith scholars consider many of the book's reports weak; this tells what the book says, it does not predict.",
       castTitle: "Figures of the story", castHint: "Pick a figure to follow their whole story across every chapter of the book, see who they are connected to, and where the book mentions them.",
       mentioned: "Named in", narrs: "narrations", scenesW: "scenes", watch: "▶ Watch their story", readAll: "Read all their narrations", web: "Web of connections",
       webHint: "Line thickness = number of narrations naming both", rels: "Their relations in the book", chapters: "Where the book mentions them (across chapters)", together: "shared narrations",
-      variantL: "An alternative report in the book", back: "‹ All figures", hisScenes: "Their scenes in the story", noVoice: "Voice not available in this browser",
+      variantL: "An alternative report in the book", navChapters: "Chapters", chTitle: "The chapters of the book", chHint: "Nu'aym ibn Hammad arranged his book in 64 chapters. Each one has its own narrated story here, with its map, its reports, and its scenes in the whole story.", chapterW: "Chapter", related: "In the whole story", fromCh: "From this chapter's reports", allCh: "‹ All chapters", chMode: "Chapter stories", wholeMode: "The whole story", narrN: "narrations", back: "‹ All figures", hisScenes: "Their scenes in the story", noVoice: "Voice not available in this browser",
     },
   };
   const state = { lang: "ar", idx: 0, playing: false, voice: true, thread: null, view: "story", seen: new Set(), started: false };
@@ -345,6 +360,15 @@
       units.filter((u) => u.dest === an.at && u.side === an.side).forEach((u) => u.list.forEach((x, k) => setTimeout(() => { const el = x.mk.getElement(); if (el) el.querySelector(".unit").classList.add("sink"); }, 300 + k * 260)));
       const ll = pos(an.at); if (ll && an.label) label(ll, tx(an.label), an.side, "bottom", [0, 30]);
     },
+    pins(an) {
+      (an.places || []).forEach((id, k) => {
+        const ll = pos(id), p = PL.get(id); if (!ll || !p) return;
+        later(300 + k * 450, () => {
+          L.marker(ll, { interactive: false, zIndexOffset: 300, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="pin"><i></i></div>` }) }).addTo(animLayer);
+          label(ll, tx(p), "neutral", "top", [0, -14]);
+        });
+      });
+    },
     sfx(an) { SFX.play(an.name, { dur: (an.dur || 0) * 1000 }); },
     glow(an) {
       const ll = pos(an.at); if (!ll) return;
@@ -411,7 +435,7 @@
   function sceneBounds(sc) {
     const pts = [];
     (sc.anim || []).forEach((an) => {
-      [].concat(an.path || [], an.at || []).forEach((id) => { const p = pos(id); if (p) pts.push(p); });
+      [].concat(an.path || [], an.at || [], an.places || []).forEach((id) => { const p = pos(id); if (p) pts.push(p); });
       if (an.region && REG[an.region]) REG[an.region].forEach(([la, ln, r]) => { const d = r / 111; pts.push(L.latLng(la - d * 0.7, ln - d * 0.7), L.latLng(la + d * 0.7, ln + d * 0.7)); });
     });
     return pts.length ? L.latLngBounds(pts) : L.latLngBounds([[12, -5], [45, 70]]);
@@ -427,16 +451,17 @@
   function titleCard(sc) {
     const fx = $("#fx"), el = document.createElement("div");
     el.className = "titlecard " + sc.act;
-    el.innerHTML = `<div class="tc-act">${esc(t(sc.act))} · ${esc(tx(sc.when))}</div><div class="tc-title">${esc(tx(sc.title))}</div>`;
+    el.innerHTML = `<div class="tc-act">${sc.chapter ? esc(tx(sc.when)) : esc(t(sc.act)) + " · " + esc(tx(sc.when))}</div><div class="tc-title">${esc(tx(sc.title))}</div>`;
     fx.appendChild(el); later(2600, () => el.classList.add("out")); later(3600, () => el.remove());
   }
 
   // ---------------- sequence / threads ----------------
-  const seq = () => (state.thread ? SC.filter((s) => s.figures.includes(state.thread)) : SC);
+  const seq = () => (DATA === CHS ? CHS : state.thread ? SC.filter((s) => s.figures.includes(state.thread)) : SC);
+  function setMode(m) { DATA = m === "chapter" ? CHS : SC; if (m === "chapter") setThread(null); document.body.classList.toggle("chmode", m === "chapter"); }
   function show(i, { auto } = {}) {
     clearScene();
     state.idx = i;
-    const sc = SC[i]; curSc = sc;
+    const sc = DATA[i]; curSc = sc;
     titleCard(sc);
     state.seen.add(sc.id);
     sceneEndAt = performance.now() + 1500;
@@ -446,7 +471,7 @@
     const my = token;
     later(1300, () => (sc.anim || []).forEach((an) => later((an.delay || 0) * 1000, () => H[an.t] && H[an.t](an))));
     speak(sc, my);
-    history.replaceState(null, "", "#" + (state.thread ? `thread=${state.thread}&` : "") + "scene=" + sc.id);
+    history.replaceState(null, "", "#" + (sc.chapter ? "chapter=" + (sc.ch + 1) : (state.thread ? `thread=${state.thread}&` : "") + "scene=" + sc.id));
   }
   function next(d = 1) {
     const list = seq(), cur = list.findIndex((s) => s.i === state.idx);
@@ -458,7 +483,7 @@
     state.playing = on;
     $("#playBtn").textContent = on ? "❚❚" : "▶";
     if (!on) { stopVoice(); }
-    else speak(SC[state.idx], token);
+    else speak(DATA[state.idx], token);
   }
 
   // ---------------- voice ----------------
@@ -523,11 +548,11 @@
     setTimeout(() => {
       const list = seq(), pos_ = list.findIndex((s) => s.i === sc.i) + 1;
       const sentences = tx(sc.narr).split(/(?<=[.!؟?])\s+/);
-      const art = A.art[sc.id];
+      const art = A.art[sc.artId || sc.id];
       const q = sc.quote;
       card.innerHTML = `
         <div class="art">${art ? `<img src="${art}" alt="">` : `<div class="ph">۞</div>`}
-          <span class="act ${sc.act}">${t(sc.act)} · ${t(sc.act + "Sub")}</span>
+          <span class="act ${sc.act}">${sc.chapter ? esc(t("chapterW") + " " + (state.lang === "ar" ? numAr(sc.ch + 1) : sc.ch + 1)) : t(sc.act) + " · " + t(sc.act + "Sub")}</span>
           <span class="num">${t("scene")} ${pos_} ${t("of")} ${list.length}${state.thread ? " · " + esc(tx(FIG.get(state.thread))) : ""}</span></div>
         <div class="body">
           <h1>${esc(tx(sc.title))}</h1>
@@ -535,15 +560,24 @@
           <div class="narr">${sentences.map((s) => `<span class="s">${esc(s)}</span>`).join(" ")}</div>
           ${q && q.ar ? `<div class="sec">${t("quote")}</div><div class="quote"><div class="qa">«${esc(q.ar)}»</div>${state.lang === "en" ? `<div class="qe">“${esc(q.en)}”</div>` : ""}
             <div class="qs">${t("narration")} #${esc(q.id)} · <a href="explorer.html#narr=${encodeURIComponent(q.id)}" target="_blank" rel="noopener">${t("read")} ↗</a></div></div>` : ""}
+          ${sc.quotes && sc.quotes.length ? `<div class="sec">${t("fromCh")}</div>${sc.quotes.slice(0, 3).map((q) => `<div class="quote small"><div class="qa">«${esc(q.ar)}…»</div><div class="qs">${t("narration")} #${esc(q.id)} · <a href="explorer.html#narr=${encodeURIComponent(q.id)}" target="_blank" rel="noopener">${t("read")} ↗</a></div></div>`).join("")}` : ""}
+          ${sc.linked && sc.linked.length ? `<div class="sec">${t("related")}</div><div class="who">${sc.linked.map((id) => { const x = SC.find((y) => y.id === id); return `<button data-scene="${id}">🎬 ${esc(tx(x.title))}</button>`; }).join("")}</div>` : ""}
           ${sc.figures.length ? `<div class="sec">${t("who")}</div><div class="who">${sc.figures.map((id) => `<button data-fig="${id}">${medal(id)}${esc(tx(FIG.get(id)))}</button>`).join("")}</div>` : ""}
         </div>`;
       sentenceEls = [...card.querySelectorAll(".narr .s")];
       card.querySelectorAll("[data-fig]").forEach((b) => (b.onclick = () => openFigure(b.dataset.fig)));
+      card.querySelectorAll("[data-scene]").forEach((b) => (b.onclick = () => { setMode("story"); show(SC.findIndex((x) => x.id === b.dataset.scene)); }));
       $("#todayBtn").onclick = () => { const on = !document.body.classList.contains("today"); document.body.classList.toggle("today", on); on ? todayLayer.addTo(map) : map.removeLayer(todayLayer); };
       card.classList.remove("swap");
     }, 250);
   }
   function renderActs() {
+    if (DATA === CHS) {
+      const groups = []; CHS.forEach((c) => { const g = groups[groups.length - 1]; if (g && g.ph === c.phase) g.list.push(c); else groups.push({ ph: c.phase, list: [c] }); });
+      $("#acts").innerHTML = `<div class="legend"><div>${t("chMode")}</div></div><div class="track chtrack">${groups.map((g) => `<div class="act-seg ch" style="flex:${g.list.length};--pc:${g.ph.color || "#8a6a3d"}"><h3>${esc(tx(g.ph))}</h3><div class="dots">${g.list.map((c) => `<button class="dot num${c.i === state.idx ? " on" : ""}${state.seen.has(c.id) ? " seen" : ""}" data-i="${c.i}" title="${esc(tx(c.title))}">${c.ch + 1}</button>`).join("")}</div></div>`).join("")}</div>`;
+      $("#acts").querySelectorAll(".dot").forEach((b) => (b.onclick = () => { closeIntro(); setView("story"); show(+b.dataset.i); }));
+      return;
+    }
     const inSeq = new Set(seq().map((s) => s.i));
     const acts = ["past", "present", "future"];
     $("#acts").innerHTML = `<div class="legend">${acts.map((a) => `<div>${t(a)} · ${t(a + "Sub")}</div>`).join("")}</div>
@@ -561,7 +595,7 @@
     const f = FIG.get(state.thread);
     el.hidden = false;
     el.innerHTML = `<span class="dot" style="background:${f.color}"></span>${t("thread")}: <b>${esc(tx(f))}</b><button title="${t("allStory")}">✕</button>`;
-    el.querySelector("button").onclick = () => { setThread(null); renderActs(); renderCard(SC[state.idx]); };
+    el.querySelector("button").onclick = () => { setThread(null); renderActs(); renderCard(DATA[state.idx]); };
   }
   function setThread(id) { state.thread = id; renderThreadChip(); }
 
@@ -575,10 +609,11 @@
         <div class="seg present"><h4>${t("present")}</h4><p>${t("chainPresent")}</p></div>
         <div class="seg future"><h4>${t("future")}</h4><p>${t("chainFuture")}</p></div>
       </div>
-      <div class="go"><button class="primary" id="goStart">${t("start")}</button><button id="goCast">${t("byFigure")}</button><a href="explorer.html">${t("sources")}</a></div>
+      <div class="go"><button class="primary" id="goStart">${t("start")}</button><button id="goCh">${t("byChapter")}</button><button id="goCast">${t("byFigure")}</button><a href="explorer.html">${t("sources")}</a></div>
       <p class="note">${t("introNote")}</p></div>`;
     $("#goStart").onclick = () => { closeIntro(); show(state.idx); setPlaying(true); };
     $("#goCast").onclick = () => { closeIntro(); setView("cast"); };
+    $("#goCh").onclick = () => { closeIntro(); setView("chapters"); };
   }
   function closeIntro() { $("#intro").hidden = true; state.started = true; }
 
@@ -587,7 +622,19 @@
     state.view = v;
     document.querySelectorAll(".nav [data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
     $("#castView").hidden = v !== "cast";
+    $("#chView").hidden = v !== "chapters";
     if (v === "cast") { setPlaying(false); renderCast(); }
+    if (v === "chapters") { setPlaying(false); renderChapters(); }
+  }
+  function renderChapters() {
+    const v = $("#chView"), groups = [];
+    CHS.forEach((c) => { const g = groups[groups.length - 1]; if (g && g.ph === c.phase) g.list.push(c); else groups.push({ ph: c.phase, list: [c] }); });
+    v.innerHTML = `<h2>${t("chTitle")}</h2><p class="hint">${t("chHint")}</p>${groups.map((g) => `<h3 class="phase" style="--pc:${g.ph.color}">${esc(tx(g.ph))}</h3><div class="ch-grid">${g.list.map((c) => {
+      const art = A.art[c.artId]; const n = (KB.narrations || []).filter((x) => x.c === c.ch).length;
+      return `<button class="chcard" data-i="${c.i}" style="--pc:${g.ph.color}"><div class="cimg" style="${art ? `background-image:url('${art}')` : ""}"><span class="cn">${state.lang === "ar" ? numAr(c.ch + 1) : c.ch + 1}</span>${A.voice[state.lang] && A.voice[state.lang][c.id] ? '<span class="cv">🔊</span>' : ""}</div>
+        <div class="ct">${esc(tx(c.title))}</div><div class="cm">${state.lang === "ar" ? numAr(n) : n} ${t("narrN")} ${c.figures.slice(0, 4).map((id) => medal(id, 18)).join("")}</div></button>`; }).join("")}</div>`).join("")}`;
+    v.querySelectorAll(".chcard").forEach((b) => (b.onclick = () => { setMode("chapter"); setView("story"); show(+b.dataset.i); setPlaying(true); }));
+    v.scrollTop = 0;
   }
   function portrait(f, h) {
     const img = A.cast[f.id];
@@ -658,6 +705,7 @@
     zoomCtl.setPosition(state.lang === "ar" ? "topleft" : "topright");
     renderIntro(); renderThreadChip();
     if (state.view === "cast") renderCast();
+    if (state.view === "chapters") renderChapters();
     if (state.started) show(state.idx); else renderActs();
   }
 
@@ -669,8 +717,8 @@
   const sfxBtn = $("#sfxBtn");
   const paintSfx = () => { sfxBtn.classList.toggle("off", !SFX.on); sfxBtn.title = SFX.on ? "Sound effects on" : "Sound effects off"; };
   sfxBtn.onclick = () => { SFX.toggle(); paintSfx(); }; paintSfx();
-  $("#voiceBtn").onclick = () => { state.voice = !state.voice; $("#voiceBtn").classList.toggle("off", !state.voice); $("#voiceBtn").textContent = state.voice ? "🔊" : "🔇"; if (state.playing) speak(SC[state.idx], token); };
-  document.querySelectorAll(".nav [data-view]").forEach((b) => (b.onclick = () => { closeIntro(); setView(b.dataset.view); if (b.dataset.view === "story" && !document.querySelector("#card .body")) show(state.idx); }));
+  $("#voiceBtn").onclick = () => { state.voice = !state.voice; $("#voiceBtn").classList.toggle("off", !state.voice); $("#voiceBtn").textContent = state.voice ? "🔊" : "🔇"; if (state.playing) speak(DATA[state.idx], token); };
+  document.querySelectorAll(".nav [data-view]").forEach((b) => (b.onclick = () => { closeIntro(); if (b.dataset.view === "story" && DATA === CHS) { setMode("story"); state.idx = 0; } setView(b.dataset.view); if (b.dataset.view === "story" && (!document.querySelector("#card .body") || curSc && curSc.chapter)) show(state.idx); }));
   document.addEventListener("keydown", (e) => {
     if (/input|textarea|select/i.test(e.target.tagName)) return;
     if (e.key === " ") { e.preventDefault(); $("#playBtn").click(); }
@@ -685,7 +733,10 @@
   applyLang();
   if (h.get("thread") && FIG.has(h.get("thread"))) setThread(h.get("thread"));
   const si = SC.findIndex((s) => s.id === h.get("scene"));
+  const chn = +h.get("chapter");
   if (h.get("figure") && FIG.has(h.get("figure"))) { closeIntro(); openFigure(h.get("figure")); }
+  else if (chn >= 1 && chn <= CHS.length) { closeIntro(); setMode("chapter"); show(chn - 1); }
+  else if (h.get("view") === "chapters") { closeIntro(); setView("chapters"); }
   else if (si >= 0) { closeIntro(); show(si); }
   else { renderActs(); frame(L.latLngBounds([[15, -5], [45, 70]])); }
 })();
