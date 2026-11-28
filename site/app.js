@@ -527,5 +527,12 @@
     const id = decodeURIComponent(hm[2]);
     if (hm[1] === "place" && PLACES.has(id)) { setMode("places"); state.tab = "places"; }
     go({ type: hm[1], id }, { noHistory: true });
+  } else if (/^#(tag|chapter)=/.test(location.hash)) {
+    // Deep link from the story's figure pages: #tag=mahdi&chapter=23
+    const hp = new URLSearchParams(location.hash.slice(1));
+    if (TAGS.has(hp.get("tag"))) state.tag = hp.get("tag");
+    if (hp.get("chapter") && CH[+hp.get("chapter")]) state.chapter = hp.get("chapter");
+    state.tab = "narr";
+    refresh();
   }
 })();

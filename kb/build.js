@@ -247,3 +247,54 @@ console.log("unused places: " + placesOut.filter((p) => !p.count).map((p) => p.i
 console.log("tags: " + tagsOut.map((t) => `${t.id}:${narrations.filter((r) => (r.g || []).includes(t.id)).length}`).join(" "));
 console.log("events without refs: " + (eventsOut.filter((e) => !e.refs.length).map((e) => e.id).join(" ") || "none"));
 console.log("event refs: " + eventsOut.map((e) => `${e.id}:${e.refs.length}`).join(" "));
+
+// ---------- 5. Story, cast and interconnections ----------
+const story = require("./story");
+const { figures, relations } = require("./figures");
+const WAYPOINTS = {
+  "sea-crete": { lat: 34.6, lng: 24.5 }, "sea-cyprus": { lat: 34.4, lng: 33.0 }, "sea-red": { lat: 18.5, lng: 40.2 },
+};
+const placeIds = new Set(places.map((p) => p.id));
+const problems = [];
+const norm = (s) => s.replace(/\s+/g, " ");
+const scenesOut = story.map((sc, i) => {
+  const out = { ...sc, i };
+  if (sc.quote) {
+    const r = narrations.find((x) => { const t = norm(x.t), k = t.indexOf(norm(sc.quote.from)); return k >= 0 && (!sc.quote.to || t.indexOf(norm(sc.quote.to), k) >= 0); });
+    if (!r) { problems.push(`quote not found [${sc.id}]: ${sc.quote.from}`); }
+    else {
+      const t = norm(r.t), a = t.indexOf(norm(sc.quote.from));
+      let b = a + norm(sc.quote.from).length;
+      if (sc.quote.to) { const k = t.indexOf(norm(sc.quote.to), a); if (k < 0) problems.push(`quote end not found [${sc.id}]: ${sc.quote.to}`); else b = k + norm(sc.quote.to).length; }
+      out.quote = { ...sc.quote, n: r.n, id: r.id, ar: t.slice(a, b), src: r.s };
+    }
+  }
+  for (const an of sc.anim || []) {
+    const ids = [].concat(an.path || [], an.at || []);
+    for (const id of ids) if (!placeIds.has(id) && !WAYPOINTS[id] && !["umayyad"].includes(id)) problems.push(`unknown place [${sc.id}]: ${id}`);
+  }
+  for (const f of sc.figures) if (!figures.find((x) => x.id === f)) problems.push(`unknown figure [${sc.id}]: ${f}`);
+  return out;
+});
+
+// Interconnections computed from the narrations: chapter spread and co-occurrence
+const figStats = {};
+for (const f of figures) {
+  const list = f.tag ? narrations.filter((r) => (r.g || []).includes(f.tag)) : [];
+  const byChapter = {};
+  list.forEach((r) => (byChapter[r.c] = (byChapter[r.c] || 0) + 1));
+  figStats[f.id] = { count: list.length, byChapter, scenes: scenesOut.filter((s) => s.figures.includes(f.id)).map((s) => s.id), refs: list.map((r) => r.id) };
+}
+const co = [];
+for (let i = 0; i < figures.length; i++) for (let j = i + 1; j < figures.length; j++) {
+  const a = figures[i], b = figures[j];
+  if (!a.tag || !b.tag) continue;
+  const both = narrations.filter((r) => (r.g || []).includes(a.tag) && (r.g || []).includes(b.tag));
+  if (both.length) co.push({ a: a.id, b: b.id, count: both.length, refs: both.map((r) => r.id) });
+}
+const STORY = { scenes: scenesOut, figures, relations, figStats, cooccur: co, waypoints: WAYPOINTS };
+fs.writeFileSync(path.join(ROOT, "site", "data", "story.js"), "window.STORY = " + JSON.stringify(STORY) + ";\n");
+console.log(`story: ${scenesOut.length} scenes (${["past", "present", "future"].map((a) => a + " " + scenesOut.filter((s) => s.act === a).length).join(", ")}); quotes resolved: ${scenesOut.filter((s) => s.quote && s.quote.ar).length}`);
+console.log("figures: " + figures.map((f) => `${f.id}:${figStats[f.id].count}n/${figStats[f.id].scenes.length}s`).join(" "));
+console.log("top co-occurrence: " + co.sort((x, y) => y.count - x.count).slice(0, 12).map((c) => `${c.a}+${c.b}:${c.count}`).join(" "));
+if (problems.length) { console.log("PROBLEMS:\n  " + problems.join("\n  ")); process.exitCode = 1; }

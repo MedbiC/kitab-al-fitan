@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sources explorer — Atlas of Kitab al-Fitan</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title"><a href="index.html" style="color:inherit;text-decoration:none">‹ Story</a> · Sources of <em>Kitab al-Fitan</em></div>
+      <div class="brand-sub"><span dir="rtl" lang="ar">كتاب الفتن — نعيم بن حماد المروزي</span> · d. 228 AH / 843 CE</div>
+    </div>
+    <div class="top-actions">
+      <div class="mode-switch" role="tablist" aria-label="Map mode">
+        <button data-mode="story" class="active" role="tab">Storyline</button>
+        <button data-mode="places" role="tab">All places</button>
+      </div>
+      <input id="globalSearch" type="search" placeholder="Search narrations (Arabic or #number)…" autocomplete="off" />
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" id="sidebar">
+      <nav class="tabs" role="tablist">
+        <button data-tab="story" class="active">Storyline</button>
+        <button data-tab="places">Places</button>
+        <button data-tab="narr">Narrations</button>
+        <button data-tab="about">About</button>
+      </nav>
+      <div class="filters" id="filters"></div>
+      <div class="panel" id="panel"></div>
+    </aside>
+
+    <section class="mapwrap">
+      <div id="map"></div>
+      <div class="legend" id="legend"></div>
+      <div class="player">
+        <button id="prevBtn" title="Previous event (←)">‹</button>
+        <button id="playBtn" title="Play the storyline (space)">▶</button>
+        <button id="nextBtn" title="Next event (→)">›</button>
+        <div class="now" id="nowLabel">Select an event, or press play</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="timeline" id="timeline">
+    <div class="tl-row">
+      <div class="tl-label">Storyline order<small>the book's sequence</small></div>
+      <div class="tl-track" id="seqTrack"></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-label">Hijri calendar<small>real &amp; stated dates</small></div>
+      <div class="tl-track" id="dateTrack"></div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data/kb.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
