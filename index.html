@@ -1,66 +1,61 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Atlas of Kitab al-Fitan — Nu'aym ibn Hammad</title>
+  <title>أطلس كتاب الفتن — حكاية مصوّرة</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" />
+  <link rel="stylesheet" href="story.css" />
 </head>
-<body>
-  <header class="topbar">
+<body class="lang-ar">
+  <header class="bar">
     <div class="brand">
-      <div class="brand-title">Atlas of <em>Kitab al-Fitan</em></div>
-      <div class="brand-sub"><span dir="rtl" lang="ar">كتاب الفتن — نعيم بن حماد المروزي</span> · d. 228 AH / 843 CE</div>
-    </div>
-    <div class="top-actions">
-      <div class="mode-switch" role="tablist" aria-label="Map mode">
-        <button data-mode="story" class="active" role="tab">Storyline</button>
-        <button data-mode="places" role="tab">All places</button>
+      <span class="logo">۞</span>
+      <div>
+        <div class="t" data-i18n="title">أطلس كتاب الفتن</div>
+        <div class="s" data-i18n="subtitle">حكاية مصوّرة لكتاب نعيم بن حماد (ت ٢٢٨ هـ)</div>
       </div>
-      <input id="globalSearch" type="search" placeholder="Search narrations (Arabic or #number)…" autocomplete="off" />
+    </div>
+    <nav class="nav">
+      <button data-view="story" class="active" data-i18n="navStory">الحكاية</button>
+      <button data-view="cast" data-i18n="navCast">الشخصيات</button>
+      <a href="explorer.html" data-i18n="navSources">المصادر</a>
+    </nav>
+    <div class="tools">
+      <div class="thread" id="threadChip" hidden></div>
+      <button id="voiceBtn" class="icon" title="Voice">🔊</button>
+      <button id="langBtn" class="lang">English</button>
     </div>
   </header>
 
-  <main class="layout">
-    <aside class="sidebar" id="sidebar">
-      <nav class="tabs" role="tablist">
-        <button data-tab="story" class="active">Storyline</button>
-        <button data-tab="places">Places</button>
-        <button data-tab="narr">Narrations</button>
-        <button data-tab="about">About</button>
-      </nav>
-      <div class="filters" id="filters"></div>
-      <div class="panel" id="panel"></div>
-    </aside>
+  <main class="stage">
+    <div id="map"></div>
+    <div class="vignette"></div>
+    <div class="fx" id="fx"></div>
 
-    <section class="mapwrap">
-      <div id="map"></div>
-      <div class="legend" id="legend"></div>
-      <div class="player">
-        <button id="prevBtn" title="Previous event (←)">‹</button>
-        <button id="playBtn" title="Play the storyline (space)">▶</button>
-        <button id="nextBtn" title="Next event (→)">›</button>
-        <div class="now" id="nowLabel">Select an event, or press play</div>
-      </div>
-    </section>
+    <article class="card" id="card" aria-live="polite"></article>
+
+    <div class="controls">
+      <button id="prevBtn" class="ctl" aria-label="previous">❮</button>
+      <button id="playBtn" class="ctl play" aria-label="play">▶</button>
+      <button id="nextBtn" class="ctl" aria-label="next">❯</button>
+      <div class="audio"><div class="audio-fill" id="audioFill"></div></div>
+    </div>
+
+    <section class="cast" id="castView" hidden></section>
+
+    <div class="intro" id="intro"></div>
   </main>
 
-  <footer class="timeline" id="timeline">
-    <div class="tl-row">
-      <div class="tl-label">Storyline order<small>the book's sequence</small></div>
-      <div class="tl-track" id="seqTrack"></div>
-    </div>
-    <div class="tl-row">
-      <div class="tl-label">Hijri calendar<small>real &amp; stated dates</small></div>
-      <div class="tl-track" id="dateTrack"></div>
-    </div>
-  </footer>
+  <footer class="acts" id="acts"></footer>
 
+  <audio id="voice" preload="auto"></audio>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="data/kb.js"></script>
-  <script src="app.js"></script>
+  <script src="data/story.js"></script>
+  <script src="data/assets.js"></script>
+  <script src="story.js"></script>
 </body>
 </html>
